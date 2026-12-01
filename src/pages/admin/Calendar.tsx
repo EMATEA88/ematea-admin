@@ -47,6 +47,20 @@ interface CalendarResponse {
   total: number;
 }
 
+interface MonthlyCalendarDay {
+  date: string;
+  total: number;
+  count: number;
+}
+
+interface MonthlyCalendarResponse {
+  year: number;
+  month: number;
+  total: number;
+  salesCount: number;
+  days: MonthlyCalendarDay[];
+}
+
 interface SubAgent {
   id: number;
   name: string;
@@ -311,6 +325,11 @@ function SubAgentCalendar() {
   const [dailyData, setDailyData] =
     useState<CalendarResponse | null>(null);
 
+  const [monthlyData, setMonthlyData] =
+    useState<MonthlyCalendarResponse | null>(null);
+
+  const [loadingMonth, setLoadingMonth] = useState(false);
+
   const [loadingSubAgents, setLoadingSubAgents] =
     useState(true);
 
@@ -395,6 +414,37 @@ function SubAgentCalendar() {
     loadSubAgents();
 
   }, []);
+
+  /* =====================================================
+     RESUMO MENSAL — TODOS OS SUB-AGENTES OU UM ESPECÍFICO
+  ===================================================== */
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadMonthlyCalendar() {
+      try {
+        setLoadingMonth(true);
+        const response = await AdminCommissionService.getCalendar(
+          currentYear,
+          currentMonth + 1,
+          { type: "SUB_AGENT", subAgentId: selectedSubAgent ?? undefined }
+        );
+        if (active) setMonthlyData(response ?? null);
+      } catch (error) {
+        console.error("Erro ao carregar resumo mensal de sub-agentes:", error);
+        if (active) {
+          setMonthlyData(null);
+          toast.error("Erro ao carregar o resumo mensal.");
+        }
+      } finally {
+        if (active) setLoadingMonth(false);
+      }
+    }
+
+    loadMonthlyCalendar();
+    return () => { active = false; };
+  }, [currentYear, currentMonth, selectedSubAgent]);
 
   /* =====================================================
      CARREGAR VENDAS DO DIA
@@ -951,6 +1001,7 @@ function SubAgentCalendar() {
                   const isSelected = dateKey === selectedDate;
                   const isToday = dateKey === formatDate(now);
                   const isCurrentMonth = date.getMonth() === currentMonth;
+                  const monthDay = monthlyData?.days?.find(day => day.date === dateKey);
 
                   return (
                     <button
@@ -958,7 +1009,7 @@ function SubAgentCalendar() {
                       key={dateKey}
                       onClick={() => selectDate(date)}
                       className={`
-                        h-9 rounded-xl text-xs font-semibold flex items-center justify-center transition relative
+                        h-11 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-0.5 transition relative
                         ${
                           isSelected
                             ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30 font-bold"
@@ -969,7 +1020,12 @@ function SubAgentCalendar() {
                         ${!isCurrentMonth ? "opacity-30" : ""}
                       `}
                     >
-                      {date.getDate()}
+                      <span>{date.getDate()}</span>
+                      {monthDay && (
+                        <span className={`text-[8px] leading-none ${isSelected ? "text-blue-100" : "text-emerald-400"}`}>
+                          {monthDay.count} · {formatCurrency(monthDay.total)}
+                        </span>
+                      )}
                     </button>
                   );
 
@@ -978,8 +1034,13 @@ function SubAgentCalendar() {
 
             </div>
 
+            <div className="mt-4 rounded-xl bg-[#161B22] border border-white/[0.06] p-3 grid grid-cols-2 gap-3">
+              <div><p className="text-[10px] uppercase text-gray-500">Total do mês</p><p className="text-sm font-bold text-emerald-400">{loadingMonth ? "A carregar..." : formatCurrency(monthlyData?.total ?? 0)}</p></div>
+              <div><p className="text-[10px] uppercase text-gray-500">Operações</p><p className="text-sm font-bold text-white">{loadingMonth ? "—" : monthlyData?.salesCount ?? 0}</p></div>
+            </div>
+
             {/* MINI BALANCE BADGE INSIDE CALENDAR CARD */}
-            <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between text-xs">
+            <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between text-xs">
               <span className="text-gray-400">Data selecionada:</span>
               <span className="font-semibold text-gray-200">
                 {parseDate(selectedDate).toLocaleDateString("pt-AO", {
@@ -1009,7 +1070,7 @@ function SubAgentCalendar() {
                     <div className="h-7 w-28 bg-white/5 rounded-lg animate-pulse mt-1" />
                   ) : (
                     <div className="text-xl md:text-2xl font-black text-emerald-400 mt-0.5">
-                      {formatCurrency(dailyData?.total ?? 0)}
+                      {loading || loadingMonth ? "A carregar..." : formatCurrency(selectedSubAgent ? (dailyData?.total ?? 0) : (monthlyData?.days?.find(day => day.date === selectedDate)?.total ?? 0))}
                     </div>
                   )}
                 </div>
@@ -1028,7 +1089,7 @@ function SubAgentCalendar() {
                   <div className="py-12 text-center">
                     <UserCircle size={40} className="mx-auto text-gray-600 animate-pulse" />
                     <p className="text-xs md:text-sm text-gray-400 mt-2 font-medium">
-                      Escolha um sub-agente para visualizar o extrato.
+                      Resumo agregado do dia: {monthlyData?.days?.find(day => day.date === selectedDate)?.count ?? 0} operações. Escolha um sub-agente para consultar os detalhes individuais.
                     </p>
                   </div>
                 ) : loading ? (
@@ -1180,8 +1241,10 @@ function EntityCalendar({ kind }: { kind: CalendarKind }) {
   const [search, setSearch] = useState("");
   const [people, setPeople] = useState<CalendarPerson[]>([]);
   const [dailyData, setDailyData] = useState<EntityDailyResponse | null>(null);
+  const [monthlyData, setMonthlyData] = useState<MonthlyCalendarResponse | null>(null);
   const [selectedSale, setSelectedSale] = useState<CalendarSale | null>(null);
   const [loadingPeople, setLoadingPeople] = useState(true);
+  const [loadingMonth, setLoadingMonth] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -1218,6 +1281,31 @@ function EntityCalendar({ kind }: { kind: CalendarKind }) {
     loadPeople();
     return () => { active = false; };
   }, [kind]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadMonthlyCalendar() {
+      setLoadingMonth(true);
+      try {
+        const selection = kind === "agent"
+          ? { type: "AGENT" as const, agentUserId: selectedId ?? undefined }
+          : { type: "CLIENT" as const, clientUserId: selectedId ?? undefined };
+        const response = await AdminCommissionService.getCalendar(
+          currentYear,
+          currentMonth + 1,
+          selection
+        );
+        if (active) setMonthlyData(response ?? null);
+      } catch (error) {
+        console.error("Erro ao carregar resumo mensal:", error);
+        if (active) { setMonthlyData(null); toast.error("Erro ao carregar o resumo mensal."); }
+      } finally {
+        if (active) setLoadingMonth(false);
+      }
+    }
+    loadMonthlyCalendar();
+    return () => { active = false; };
+  }, [kind, selectedId, currentMonth, currentYear]);
 
   useEffect(() => {
     let active = true;
@@ -1407,15 +1495,17 @@ function EntityCalendar({ kind }: { kind: CalendarKind }) {
           <div className="grid grid-cols-7 gap-1">{calendarDays.map((date, index) => {
             if (!date) return <div key={`empty-${index}`} className="h-10" />;
             const key = formatDate(date); const selected = key === selectedDate; const today = key === formatDate(now);
-            return <button type="button" key={key} onClick={() => setSelectedDate(key)} className={`h-10 rounded-xl text-xs font-semibold ${selected ? "bg-blue-600 text-white" : today ? "border border-blue-500/50 text-blue-400" : "text-gray-300 hover:bg-white/[0.06]"}`}>{date.getDate()}</button>;
+            const monthDay = monthlyData?.days?.find(day => day.date === key);
+            return <button type="button" key={key} onClick={() => setSelectedDate(key)} className={`h-11 rounded-xl text-xs font-semibold flex flex-col items-center justify-center gap-0.5 ${selected ? "bg-blue-600 text-white" : today ? "border border-blue-500/50 text-blue-400" : "text-gray-300 hover:bg-white/[0.06]"}`}><span>{date.getDate()}</span>{monthDay && <span className={`text-[8px] leading-none ${selected ? "text-blue-100" : "text-emerald-400"}`}>{monthDay.count} · {formatCurrency(monthDay.total)}</span>}</button>;
           })}</div>
-          <div className="mt-5 pt-4 border-t border-white/5 flex justify-between text-xs"><span className="text-gray-400">Data selecionada:</span><span className="text-gray-200">{parseDate(selectedDate).toLocaleDateString("pt-AO", { day: "2-digit", month: "short", year: "numeric" })}</span></div>
+          <div className="mt-4 rounded-xl bg-[#161B22] border border-white/[0.06] p-3 grid grid-cols-2 gap-3"><div><p className="text-[10px] uppercase text-gray-500">Total do mês</p><p className="text-sm font-bold text-emerald-400">{loadingMonth ? "A carregar..." : formatCurrency(monthlyData?.total ?? 0)}</p></div><div><p className="text-[10px] uppercase text-gray-500">Operações</p><p className="text-sm font-bold text-white">{loadingMonth ? "—" : monthlyData?.salesCount ?? 0}</p></div></div>
+          <div className="mt-4 pt-4 border-t border-white/5 flex justify-between text-xs"><span className="text-gray-400">Data selecionada:</span><span className="text-gray-200">{parseDate(selectedDate).toLocaleDateString("pt-AO", { day: "2-digit", month: "short", year: "numeric" })}</span></div>
         </div>
 
         <div className="lg:col-span-7 bg-[#11151B] border border-white/[0.08] rounded-2xl p-5">
-          <div className="pb-4 border-b border-white/[0.08] mb-4 flex items-center justify-between gap-3"><div><span className="text-[11px] uppercase tracking-wider text-gray-500 font-bold">{totalLabel}</span><div className="text-xl md:text-2xl font-black text-emerald-400 mt-1">{loading ? "A carregar..." : formatCurrency(dailyData?.total ?? 0)}</div></div><span className="text-xs text-gray-400 text-right">{selectedName || `Nenhum ${personLabel} selecionado`}</span></div>
+          <div className="pb-4 border-b border-white/[0.08] mb-4 flex items-center justify-between gap-3"><div><span className="text-[11px] uppercase tracking-wider text-gray-500 font-bold">{totalLabel}</span><div className="text-xl md:text-2xl font-black text-emerald-400 mt-1">{loading || loadingMonth ? "A carregar..." : formatCurrency(selectedId ? (dailyData?.total ?? 0) : (monthlyData?.days?.find(day => day.date === selectedDate)?.total ?? 0))}</div></div><span className="text-xs text-gray-400 text-right">{selectedName || `Nenhum ${personLabel} selecionado`}</span></div>
           <div className="space-y-2 min-h-[220px]">
-            {!selectedId ? <div className="py-12 text-center text-sm text-gray-400">Selecione um {personLabel} para visualizar os movimentos.</div> : loading ? <div className="py-12 text-center text-sm text-gray-400">A carregar movimentos...</div> : !dailyData?.sales?.length ? <div className="py-12 text-center"><CurrencyCircleDollar size={40} className="mx-auto text-gray-600" /><p className="text-sm text-gray-400 mt-2">Sem movimentos registados neste dia.</p></div> :
+            {!selectedId ? <div className="py-12 text-center text-sm text-gray-400">Resumo agregado do dia: {monthlyData?.days?.find(day => day.date === selectedDate)?.count ?? 0} operações. Selecione um {personLabel} para consultar os detalhes individuais.</div> : loading ? <div className="py-12 text-center text-sm text-gray-400">A carregar movimentos...</div> : !dailyData?.sales?.length ? <div className="py-12 text-center"><CurrencyCircleDollar size={40} className="mx-auto text-gray-600" /><p className="text-sm text-gray-400 mt-2">Sem movimentos registados neste dia.</p></div> :
               <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">{dailyData.sales.map(sale => <button type="button" key={sale.id} onClick={() => setSelectedSale(sale)} aria-label={`Abrir detalhes da transação ${sale.service}`} className="w-full text-left flex items-center justify-between gap-3 bg-[#161B22] border border-white/[0.04] hover:border-blue-400/40 hover:bg-[#1A2633] rounded-xl p-3.5 transition"><div className="flex items-center gap-3"><div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center"><Clock size={16} className="text-emerald-400" /></div><div><div className="text-sm font-semibold">{sale.service}</div><div className="text-[10px] text-gray-400 mt-0.5">{sale.time}{sale.customerReference ? ` • Ref: ${sale.customerReference}` : ""}</div></div></div><div className="text-sm font-bold text-emerald-400 whitespace-nowrap">{formatCurrency(sale.amount)}</div></button>)}</div>}
           </div>
           <div className="mt-4 pt-3 border-t border-white/5 flex justify-between text-[11px] text-gray-500"><span>Movimentos concluídos</span><span>EMATEA</span></div>

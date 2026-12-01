@@ -49,14 +49,23 @@ export default function CommissionSubAgentsPage() {
     loadData()
   }, [loadData])
 
-  const filteredData = data.filter(item =>
-    item.subAgentName.toLowerCase().includes(search.toLowerCase()) ||
-    item.supervisorName.toLowerCase().includes(search.toLowerCase()) ||
-    item.subAgentEmail.toLowerCase().includes(search.toLowerCase())
-  )
+  const normalizedSearch = search.trim().toLocaleLowerCase("pt-AO")
+
+  const filteredData = data.filter(item => {
+    const searchable = [
+      item.subAgentName,
+      item.supervisorName,
+      item.subAgentEmail,
+      item.supervisorEmail
+    ]
+
+    return searchable.some(value =>
+      String(value ?? "").toLocaleLowerCase("pt-AO").includes(normalizedSearch)
+    )
+  })
 
   const isEmatea = (item: SubAgentReportItem) =>
-    item.supervisorName.toUpperCase().includes("EMATEA") ||
+    String(item.supervisorName ?? "").toUpperCase().includes("EMATEA") ||
     !item.supervisorName
 
   const emateaData = filteredData.filter(isEmatea)
@@ -65,15 +74,17 @@ export default function CommissionSubAgentsPage() {
 
   const totals = filteredData.reduce(
     (acc, item) => {
-      acc.todaySales += item.metrics.today.sales
-      acc.monthSales += item.metrics.month.sales
-      acc.totalProfit += item.metrics.totalProfit
+      acc.todaySales += Number(item.metrics?.today?.sales ?? 0)
+      acc.monthSales += Number(item.metrics?.month?.sales ?? 0)
+      acc.yearSales += Number(item.metrics?.year?.sales ?? 0)
+      acc.totalProfit += Number(item.metrics?.totalProfit ?? 0)
 
       return acc
     },
     {
       todaySales: 0,
       monthSales: 0,
+      yearSales: 0,
       totalProfit: 0
     }
   )
@@ -255,61 +266,61 @@ export default function CommissionSubAgentsPage() {
                       {/* Hoje */}
                       <td className="py-4 px-4 text-right">
                         <p className="font-bold text-white">
-                          {formatMoney(item.metrics.today.sales)}
+                          {formatMoney(item.metrics?.today?.sales)}
                         </p>
 
                         <p className="text-[11px] font-semibold text-emerald-400">
-                          +{formatMoney(item.metrics.today.profit)}
+                          +{formatMoney(item.metrics?.today?.profit)}
                         </p>
                       </td>
 
                       {/* Ontem */}
                       <td className="py-4 px-4 text-right">
                         <p className="font-bold text-white">
-                          {formatMoney(item.metrics.yesterday.sales)}
+                          {formatMoney(item.metrics?.yesterday?.sales)}
                         </p>
 
                         <p className="text-[11px] font-semibold text-emerald-400">
-                          +{formatMoney(item.metrics.yesterday.profit)}
+                          +{formatMoney(item.metrics?.yesterday?.profit)}
                         </p>
                       </td>
 
                       {/* Semana */}
                       <td className="py-4 px-4 text-right">
                         <p className="font-bold text-white">
-                          {formatMoney(item.metrics.week.sales)}
+                          {formatMoney(item.metrics?.week?.sales)}
                         </p>
 
                         <p className="text-[11px] font-semibold text-emerald-400">
-                          +{formatMoney(item.metrics.week.profit)}
+                          +{formatMoney(item.metrics?.week?.profit)}
                         </p>
                       </td>
 
                       {/* Mês */}
                       <td className="py-4 px-4 text-right">
                         <p className="font-bold text-white">
-                          {formatMoney(item.metrics.month.sales)}
+                          {formatMoney(item.metrics?.month?.sales)}
                         </p>
 
                         <p className="text-[11px] font-semibold text-emerald-400">
-                          +{formatMoney(item.metrics.month.profit)}
+                          +{formatMoney(item.metrics?.month?.profit)}
                         </p>
                       </td>
 
                       {/* Ano */}
                       <td className="py-4 px-4 text-right">
                         <p className="font-bold text-white">
-                          {formatMoney(item.metrics.year.sales)}
+                          {formatMoney(item.metrics?.year?.sales)}
                         </p>
 
                         <p className="text-[11px] font-semibold text-emerald-400">
-                          +{formatMoney(item.metrics.year.profit)}
+                          +{formatMoney(item.metrics?.year?.profit)}
                         </p>
                       </td>
 
                       {/* Lucro Total */}
                       <td className="py-4 px-4 text-right font-black text-emerald-400 text-sm">
-                        {formatMoney(item.metrics.totalProfit)}
+                        {formatMoney(item.metrics?.totalProfit)}
                       </td>
                     </tr>
                   )
@@ -351,34 +362,49 @@ export default function CommissionSubAgentsPage() {
         </button>
       </div>
 
-      {/* Cards de Resumo */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-[#161A1F] rounded-[2rem] p-6 border border-white/5 shadow-xl">
+      {/* Resumo dos períodos — os valores vêm do relatório calculado no backend. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+        <div className="bg-[#161A1F] rounded-[1.5rem] p-5 border border-white/5 shadow-xl">
           <p className="text-[10px] uppercase font-black tracking-widest text-gray-500">
             Total de Sub-agentes
           </p>
-
-          <h3 className="text-3xl font-black mt-2 text-blue-400">
+          <h3 className="text-2xl font-black mt-2 text-blue-400">
             {filteredData.length}
           </h3>
         </div>
 
-        <div className="bg-[#161A1F] rounded-[2rem] p-6 border border-white/5 shadow-xl">
+        <div className="bg-[#161A1F] rounded-[1.5rem] p-5 border border-white/5 shadow-xl">
           <p className="text-[10px] uppercase font-black tracking-widest text-gray-500">
-            Vendas de Hoje (Geral)
+            Vendas de Hoje
           </p>
-
-          <h3 className="text-3xl font-black mt-2 text-yellow-400">
+          <h3 className="text-xl font-black mt-2 text-yellow-400">
             {formatMoney(totals.todaySales)}
           </h3>
         </div>
 
-        <div className="bg-[#161A1F] rounded-[2rem] p-6 border border-white/5 shadow-xl">
+        <div className="bg-[#161A1F] rounded-[1.5rem] p-5 border border-white/5 shadow-xl">
           <p className="text-[10px] uppercase font-black tracking-widest text-gray-500">
-            Lucro Acumulado (Geral)
+            Vendas do Mês
           </p>
+          <h3 className="text-xl font-black mt-2 text-cyan-400">
+            {formatMoney(totals.monthSales)}
+          </h3>
+        </div>
 
-          <h3 className="text-3xl font-black mt-2 text-green-400">
+        <div className="bg-[#161A1F] rounded-[1.5rem] p-5 border border-white/5 shadow-xl">
+          <p className="text-[10px] uppercase font-black tracking-widest text-gray-500">
+            Vendas do Ano
+          </p>
+          <h3 className="text-xl font-black mt-2 text-blue-400">
+            {formatMoney(totals.yearSales)}
+          </h3>
+        </div>
+
+        <div className="bg-[#161A1F] rounded-[1.5rem] p-5 border border-white/5 shadow-xl">
+          <p className="text-[10px] uppercase font-black tracking-widest text-gray-500">
+            Lucro Acumulado
+          </p>
+          <h3 className="text-xl font-black mt-2 text-green-400">
             {formatMoney(totals.totalProfit)}
           </h3>
         </div>

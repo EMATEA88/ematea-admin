@@ -1,5 +1,22 @@
 import { api } from "./api";
 
+type CalendarSelection =
+  | {
+      type: "AGENT";
+      agentUserId?: number;
+    }
+  | {
+      type: "SUB_AGENT";
+      subAgentId?: number;
+    }
+  | {
+      type: "CLIENT";
+      clientUserId?: number;
+    }
+  | {
+      type: "ALL";
+    };
+
 export const AdminCommissionService = {
 
   /* =====================================================
@@ -16,34 +33,61 @@ export const AdminCommissionService = {
 
   /* =====================================================
      CALENDÁRIO — RESUMO MENSAL
+     TODOS | AGENTE | SUB-AGENTE | CLIENTE
   ===================================================== */
 
   async getCalendar(
     year: number,
     month: number,
-    subAgentId?: number
+    selection?: CalendarSelection | number
   ) {
     const params: Record<string, number> = {
       year,
       month,
     };
 
-    if (subAgentId !== undefined) {
-      params.subAgentId = subAgentId;
+    // Compatibilidade com chamadas antigas:
+    // getCalendar(year, month, subAgentId)
+    if (typeof selection === "number") {
+      params.subAgentId = selection;
+    }
+
+    if (selection && typeof selection === "object") {
+      switch (selection.type) {
+        case "AGENT":
+          if (selection.agentUserId !== undefined) {
+            params.agentUserId = selection.agentUserId;
+          }
+          break;
+
+        case "SUB_AGENT":
+          if (selection.subAgentId !== undefined) {
+            params.subAgentId = selection.subAgentId;
+          }
+          break;
+
+        case "CLIENT":
+          if (selection.clientUserId !== undefined) {
+            params.clientUserId = selection.clientUserId;
+          }
+          break;
+
+        case "ALL":
+          // Sem identificador: o backend devolve o total geral.
+          break;
+      }
     }
 
     const { data } = await api.get(
       "/admin/commissions/calendar",
-      {
-        params,
-      }
+      { params }
     );
 
     return data.data;
   },
 
   /* =====================================================
-     CALENDÁRIO — VENDAS DO DIA
+     CALENDÁRIO — VENDAS DIÁRIAS DO SUB-AGENTE
   ===================================================== */
 
   async getSubAgentDailySales(
@@ -168,26 +212,46 @@ export const AdminCommissionService = {
   },
 
   /* =====================================================
-     GRÁFICOS AGENTES E CLIENTES
+     VENDAS DIÁRIAS DOS AGENTES
   ===================================================== */
 
-  async getAgentDailySales(agentUserId: number, date: string) {
-  const response = await api.get(
-    "/admin/commissions/calendar/agents/daily",
-    { params: { agentUserId, date } }
-  );
+  async getAgentDailySales(
+    agentUserId: number,
+    date: string
+  ) {
+    const response = await api.get(
+      "/admin/commissions/calendar/agents/daily",
+      {
+        params: {
+          agentUserId,
+          date,
+        },
+      }
+    );
 
-  return response.data?.data ?? response.data;
-},
+    return response.data?.data ?? response.data;
+  },
 
-async getClientDailyPurchases(clientUserId: number, date: string) {
-  const response = await api.get(
-    "/admin/commissions/calendar/clients/daily",
-    { params: { clientUserId, date } }
-  );
+  /* =====================================================
+     COMPRAS DIÁRIAS DOS CLIENTES
+  ===================================================== */
 
-  return response.data?.data ?? response.data;
-},
+  async getClientDailyPurchases(
+    clientUserId: number,
+    date: string
+  ) {
+    const response = await api.get(
+      "/admin/commissions/calendar/clients/daily",
+      {
+        params: {
+          clientUserId,
+          date,
+        },
+      }
+    );
+
+    return response.data?.data ?? response.data;
+  },
 
   /* =====================================================
      GRÁFICOS
@@ -201,8 +265,8 @@ async getClientDailyPurchases(clientUserId: number, date: string) {
     return data.data;
   },
 
-    /* =====================================================
-     VISIBILIDADE DOS SUB-AGENTES NOS RELATÓRIOS
+  /* =====================================================
+     VISIBILIDADE DOS SUB-AGENTES
   ===================================================== */
 
   async hideSubAgent(subAgentId: number) {
