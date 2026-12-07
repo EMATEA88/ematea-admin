@@ -43,6 +43,8 @@ import SettingsPage from "./pages/admin/SettingsPage"
 import AkiProductsPage from "./pages/admin/AkiProductsPage";
 import SupportSettingsPage from "./pages/admin/SupportSettingsPage";
 
+import AdministratorsPage from "./pages/admin/Administrators";
+
 import AdminAccountDeletion from "./pages/admin/AdminAccountDeletion"
 
 export default function App() {
@@ -129,6 +131,11 @@ export default function App() {
           <Route path="commissions/agents" element={<CommissionAgentsPage />} />
           <Route path="wallet" element={<EmateaWalletPage />} />
           <Route path="commissions/clients" element={<ClientCommissionsPage />} />
+
+          <Route
+            path="administrators"
+            element={<AdministratorsPage />}
+          />
 
           <Route path="commissions/calendar" element={<Calendar />} />
 

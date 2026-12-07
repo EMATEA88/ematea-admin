@@ -16,7 +16,9 @@ import {
   Settings2,
   Package,
   MessageCircle,
+  ShieldCheck,
 } from "lucide-react"
+import { useAdminPermissions } from "../../contexts/AdminPermissionsContext";
 
 const sectionTitle =
   "px-4 pt-7 pb-3 text-[10px] uppercase text-gray-400 font-extrabold tracking-[0.16em]"
@@ -31,6 +33,8 @@ export default function Sidebar() {
     localStorage.removeItem("token")
     navigate("/login", { replace: true })
   }
+
+  const { isSuperAdmin } = useAdminPermissions();
 
   return (
     <aside className="w-64 h-screen bg-[#0B0E11] border-r border-[#1E2329] flex flex-col flex-shrink-0 select-none">
@@ -112,6 +116,22 @@ export default function Sidebar() {
           <SidebarLink to="/admin/support-settings" icon={<MessageCircle size={18} />}>
             Configurações de suporte
           </SidebarLink>
+
+          {isSuperAdmin && (
+  <NavLink
+    to="/admin/administrators"
+    className={({ isActive }) =>
+      `flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+        isActive
+          ? "bg-amber-500/10 text-amber-400"
+          : "text-neutral-400 hover:bg-neutral-800 hover:text-white"
+      }`
+    }
+  >
+    <ShieldCheck size={18} />
+    <span>Administradores</span>
+  </NavLink>
+)}
 
           {/* INTEGRAÇÕES */}
           <div className={sectionTitle}>Integrações</div>
