@@ -145,10 +145,9 @@ export default function Users() {
       {/* HEADER */}
       <div className="flex flex-col gap-1 border-b border-white/5 pb-6">
         <h1 className="text-2xl font-black text-white tracking-tight uppercase">
-          Gestão de Utilizadores
+          Utilizadores
         </h1>
         <p className="text-gray-400 text-sm">
-          Administração centralizada de perfis, saldos, acessos e auditoria de identidade.
         </p>
       </div>
 

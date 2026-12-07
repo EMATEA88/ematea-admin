@@ -1,262 +1,337 @@
-import { useEffect, useState, useCallback } from "react"
-import { adminDashboardService } from "../../services/adminDashboard.service"
-import { 
-  Wallet, 
-  ArrowUpRight, 
-  ArrowDownLeft, 
-  ShieldCheck, 
-  Coins, 
-  Bank, 
+
+import { useCallback, useEffect, useState } from "react";
+import { adminDashboardService } from "../../services/adminDashboard.service";
+import {
+  Wallet,
+  ArrowUpRight,
+  ArrowDownLeft,
+  Coins,
   Receipt,
   ArrowsClockwise,
   TrendUp,
-  TrendDown
-} from "@phosphor-icons/react"
+  TrendDown,
+  Users,
+  Lock,
+  Clock,
+  PiggyBank,
+} from "@phosphor-icons/react";
 
 type WalletData = {
+  totalUsers?: number;
+  totalBalance?: number;
+  totalRecharges?: number;
+  totalWithdrawals?: number;
+  totalInvested?: number;
+  totalFrozenBalance?: number;
+  pendingWithdrawals?: number;
+  netFlow?: number;
   companyWallet?: {
-    address: string
-    bnb: string
-    usdt: string
-  }
-  totalBalance?: number
-  totalRecharges?: number
-  totalWithdrawals?: number
-  totalInvested?: number
-  revenue?: number
-  costs?: number
-  profit?: number
-  commission?: number
-}
+    address?: string;
+    bnb?: string | number;
+    usdt?: string | number;
+  };
+};
 
 export default function EmateaWalletPage() {
-  const [data, setData] = useState<WalletData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState<WalletData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadWalletData = useCallback(async () => {
     try {
-      setLoading(true)
-      const res = await adminDashboardService.getOverview() 
-      setData((res as any)?.data ?? res)
+      setLoading(true);
+      setError(null);
+
+      const res = await adminDashboardService.getOverview();
+      setData((res as any)?.data ?? res);
     } catch (err) {
-      console.error("Erro ao carregar dados da Wallet Ematea:", err)
+      console.error("Erro ao carregar dados financeiros:", err);
+      setError("Não foi possível carregar os dados.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    loadWalletData()
-  }, [loadWalletData])
+    void loadWalletData();
+  }, [loadWalletData]);
+
+  const formatMoney = (value?: number | string) => {
+    if (value === undefined || value === null || value === "") return "—";
+
+    const numericValue = Number(value);
+
+    if (!Number.isFinite(numericValue)) return String(value);
+
+    return `${new Intl.NumberFormat("pt-AO", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(numericValue)} Kz`;
+  };
+
+  const formatWalletValue = (value?: number | string) => {
+    if (value === undefined || value === null || value === "") return "—";
+    return String(value);
+  };
+
+  const money = (value?: number) =>
+    loading ? "..." : formatMoney(value);
 
   return (
-    <div className="p-10 bg-[#0B0E11] min-h-screen text-white space-y-10 max-w-[1600px] mx-auto">
-      
-      {/* HEADER DA PÁGINA */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-white/5 pb-8">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              Módulo Financeiro Exclusivo
-            </span>
-            <span className="text-gray-500 text-xs">•</span>
-            <span className="text-gray-400 text-xs font-mono">EMATEA Vault Security</span>
-          </div>
-          <h1 className="text-3xl font-black tracking-tight uppercase text-white">
-            Wallet da Ematea & Tesouraria
-          </h1>
-          <p className="text-gray-400 text-sm flex items-center gap-2">
-            <ShieldCheck size={16} className="text-emerald-500" />
-            Gestão centralizada de liquidez, reservas, custos operacionais e lucros da plataforma.
-          </p>
-        </div>
+    <div className="w-full min-h-screen bg-[#0B0E11] text-white p-5 md:p-8">
+      <div className="flex items-center justify-between gap-4 mb-8">
+        <h1 className="text-xl md:text-2xl font-bold">
+          Wallet EMATEA
+        </h1>
 
-        <button 
-          onClick={loadWalletData}
+        <button
+          type="button"
+          onClick={() => void loadWalletData()}
           disabled={loading}
-          className="flex items-center gap-2 bg-[#161A1F] hover:bg-[#1C2128] text-white px-5 py-3 rounded-2xl border border-white/5 transition-all shadow-xl font-bold text-xs uppercase tracking-wider disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#161A1F] border border-white/5 text-sm font-medium hover:bg-[#20262D] transition disabled:opacity-50"
         >
-          <ArrowsClockwise size={16} className={`text-emerald-400 ${loading ? "animate-spin" : ""}`} />
-          Atualizar Saldos
+          <ArrowsClockwise
+            size={18}
+            className={`text-emerald-400 ${loading ? "animate-spin" : ""}`}
+          />
+          Atualizar
         </button>
       </div>
 
-      {/* GRID PRINCIPAL DE CONTROLO FINANCEIRO */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* COLUNA ESQUERDA: MÉTRICAS DE ENTRADA, SAÍDA E LUCRO (8/12) */}
-        <div className="lg:col-span-8 space-y-8">
-          
-          {/* CARDS DE DESTAQUE FINANCEIRO */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {loading ? (
-              <>
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-              </>
-            ) : (
-              <>
-                <FinancialCard
-                  title="Saldo da Empresa"
-                  value={data?.companyWallet?.bnb || "7 000 Kz"}
-                  icon={<Wallet size={22} className="text-amber-400" />}
-                  bgColor="bg-amber-500/10"
-                  borderColor="border-amber-500/20"
-                  textColor="text-amber-400"
-                />
-                <FinancialCard
-                  title="Receita Total"
-                  value={data?.companyWallet?.usdt || "22 500 Kz"}
-                  icon={<TrendUp size={22} className="text-emerald-400" />}
-                  bgColor="bg-emerald-500/10"
-                  borderColor="border-emerald-500/20"
-                  textColor="text-emerald-400"
-                />
-                <FinancialCard
-                  title="Custos Operacionais"
-                  value="21 645 Kz"
-                  icon={<TrendDown size={22} className="text-rose-400" />}
-                  bgColor="bg-rose-500/10"
-                  borderColor="border-rose-500/20"
-                  textColor="text-rose-400"
-                />
-              </>
-            )}
-          </div>
-
-          {/* FLUXOS DETALHADOS DE CAIXA */}
-          <div className="bg-[#161A1F] border border-white/5 p-8 rounded-[2rem] space-y-6 shadow-xl">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20">
-                <Coins size={22} className="text-blue-400" />
-              </div>
-              <div>
-                <h3 className="font-black text-sm uppercase tracking-wider text-white">Balanço de Movimentos do Ecossistema</h3>
-                <p className="text-xs text-gray-500">Fluxos de entrada e saída consolidados</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {loading ? (
-                <>
-                  <div className="bg-[#0B0E11] p-6 rounded-2xl border border-white/5 space-y-3 animate-pulse">
-                    <div className="h-3 bg-white/5 rounded w-40" />
-                    <div className="h-8 bg-white/5 rounded w-28" />
-                  </div>
-                  <div className="bg-[#0B0E11] p-6 rounded-2xl border border-white/5 space-y-3 animate-pulse">
-                    <div className="h-3 bg-white/5 rounded w-40" />
-                    <div className="h-8 bg-white/5 rounded w-28" />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="bg-[#0B0E11] p-6 rounded-2xl border border-white/5 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Total de Depósitos (Entradas)</span>
-                      <ArrowUpRight className="text-emerald-400" size={18} />
-                    </div>
-                    <p className="text-2xl font-black text-white">{data?.totalRecharges || 0} Kz</p>
-                  </div>
-
-                  <div className="bg-[#0B0E11] p-6 rounded-2xl border border-white/5 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Total de Levantamentos (Saídas)</span>
-                      <ArrowDownLeft className="text-rose-400" size={18} />
-                    </div>
-                    <p className="text-2xl font-black text-white">{data?.totalWithdrawals || 0} Kz</p>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
+      {error && (
+        <div className="mb-6 rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-sm text-rose-400">
+          {error}
+          <button
+            type="button"
+            onClick={() => void loadWalletData()}
+            className="ml-3 underline"
+          >
+            Tentar novamente
+          </button>
         </div>
+      )}
 
-        {/* COLUNA DIREITA: DADOS DA BLOCKCHAIN / HOT WALLET (4/12) */}
-        <div className="lg:col-span-4 space-y-8">
-          <div className="bg-gradient-to-br from-[#161A1F] via-[#12161B] to-[#0B0E11] p-8 rounded-[2rem] border border-white/10 shadow-2xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-[0.07] transition-opacity pointer-events-none">
-              <Bank size={160} weight="fill" />
-            </div>
+      {/* CARTEIRAS E SALDOS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-6">
+        <FinancialCard
+          title="Carteira BNB"
+          value={loading ? "..." : formatWalletValue(data?.companyWallet?.bnb)}
+          icon={<Wallet size={22} />}
+          color="text-amber-400"
+          background="bg-amber-500/10"
+        />
 
-            <div className="relative z-10 space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-indigo-500/10 rounded-2xl border border-indigo-500/20">
-                  <Receipt size={22} className="text-indigo-400" />
-                </div>
-                <div>
-                  <h3 className="font-black text-sm uppercase tracking-wider text-white">Endereço de Custódia</h3>
-                  <p className="text-xs text-gray-500">Chave pública primária</p>
-                </div>
-              </div>
+        <FinancialCard
+          title="Carteira USDT"
+          value={loading ? "..." : formatWalletValue(data?.companyWallet?.usdt)}
+          icon={<TrendUp size={22} />}
+          color="text-emerald-400"
+          background="bg-emerald-500/10"
+        />
 
-              {loading ? (
-                <div className="space-y-6 animate-pulse">
-                  <div className="bg-[#0B0E11]/80 p-4 rounded-2xl border border-white/5 space-y-2">
-                    <div className="h-2.5 bg-white/5 rounded w-32" />
-                    <div className="h-4 bg-white/5 rounded w-full" />
-                  </div>
-                  <div className="p-5 rounded-2xl bg-white/5 border border-white/5 space-y-2">
-                    <div className="h-3 bg-white/5 rounded w-36" />
-                    <div className="h-8 bg-white/5 rounded w-28" />
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div className="bg-[#0B0E11]/80 p-4 rounded-2xl border border-white/5 space-y-1">
-                    <p className="text-[9px] text-gray-500 uppercase font-black tracking-widest">Smart Contract / Wallet ID: 1</p>
-                    <p className="text-xs font-mono text-gray-300 break-all leading-relaxed">
-                      {data?.companyWallet?.address || "0x71C...B492 (Endereço Protegido)"}
-                    </p>
-                  </div>
-
-                  <div className="p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase font-black text-emerald-400 tracking-widest">Lucro Líquido Apurado</span>
-                      <ShieldCheck size={16} className="text-emerald-400" />
-                    </div>
-                    <p className="text-2xl font-black text-emerald-400">518,7 Kz</p>
-                    <p className="text-[10px] text-gray-500">Comissão institucional deduzida com sucesso.</p>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
+        <FinancialCard
+          title="Saldo dos utilizadores"
+          value={money(data?.totalBalance)}
+          icon={<Users size={22} />}
+          color="text-blue-400"
+          background="bg-blue-500/10"
+        />
       </div>
+
+      {/* MOVIMENTOS FINANCEIROS */}
+      <section className="bg-[#161A1F] border border-white/5 rounded-2xl p-5 md:p-6 mb-6">
+        <SectionTitle
+          icon={<Coins size={22} />}
+          title="Movimentos financeiros"
+          color="text-blue-400"
+          background="bg-blue-500/10"
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <MovementCard
+            title="Depósitos"
+            value={money(data?.totalRecharges)}
+            icon={<ArrowUpRight size={19} />}
+            color="text-emerald-400"
+          />
+
+          <MovementCard
+            title="Levantamentos"
+            value={money(data?.totalWithdrawals)}
+            icon={<ArrowDownLeft size={19} />}
+            color="text-rose-400"
+          />
+        </div>
+      </section>
+
+      {/* INDICADORES DA PLATAFORMA */}
+      <section className="bg-[#161A1F] border border-white/5 rounded-2xl p-5 md:p-6 mb-6">
+        <SectionTitle
+          icon={<Receipt size={22} />}
+          title="Indicadores da plataforma"
+          color="text-indigo-400"
+          background="bg-indigo-500/10"
+        />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <SmallCard
+            title="Total de utilizadores"
+            value={loading ? "..." : String(data?.totalUsers ?? "—")}
+            icon={<Users size={19} />}
+          />
+
+          <SmallCard
+            title="Total investido"
+            value={money(data?.totalInvested)}
+            icon={<PiggyBank size={19} />}
+          />
+
+          <SmallCard
+            title="Saldo congelado"
+            value={money(data?.totalFrozenBalance)}
+            icon={<Lock size={19} />}
+          />
+
+          <SmallCard
+            title="Levantamentos pendentes"
+            value={money(data?.pendingWithdrawals)}
+            icon={<Clock size={19} />}
+          />
+
+          <SmallCard
+            title="Fluxo líquido"
+            value={money(data?.netFlow)}
+            icon={<TrendDown size={19} />}
+            valueColor={
+              (data?.netFlow ?? 0) < 0
+                ? "text-rose-400"
+                : "text-emerald-400"
+            }
+          />
+        </div>
+      </section>
+
+      {/* CARTEIRA DE CUSTÓDIA */}
+      <section className="bg-[#161A1F] border border-white/5 rounded-2xl p-5 md:p-6">
+        <SectionTitle
+          icon={<Receipt size={22} />}
+          title="Endereço de custódia"
+          color="text-indigo-400"
+          background="bg-indigo-500/10"
+        />
+
+        <div className="bg-[#0B0E11] border border-white/5 rounded-xl p-4">
+          <p className="text-xs text-gray-500 mb-2">
+            Wallet ID: 1
+          </p>
+
+          <p className="text-sm text-gray-300 font-mono break-all">
+            {loading
+              ? "A carregar..."
+              : data?.companyWallet?.address || "Não disponível"}
+          </p>
+        </div>
+      </section>
     </div>
-  )
+  );
 }
 
-function FinancialCard({ title, value, icon, bgColor, borderColor, textColor }: any) {
+function SectionTitle({
+  icon,
+  title,
+  color,
+  background,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  color: string;
+  background: string;
+}) {
   return (
-    <div className="bg-[#161A1F] border border-white/5 p-8 rounded-[2rem] shadow-xl space-y-4 hover:border-white/15 transition-all">
-      <div className="flex items-center justify-between">
-        <div className={`p-3.5 rounded-2xl border ${bgColor} ${borderColor}`}>
+    <div className="flex items-center gap-3 mb-6">
+      <div className={`p-2.5 rounded-xl ${background} ${color}`}>
+        {icon}
+      </div>
+      <h2 className="font-semibold text-base">{title}</h2>
+    </div>
+  );
+}
+
+function FinancialCard({
+  title,
+  value,
+  icon,
+  color,
+  background,
+}: {
+  title: string;
+  value: string;
+  icon: React.ReactNode;
+  color: string;
+  background: string;
+}) {
+  return (
+    <div className="bg-[#161A1F] border border-white/5 rounded-2xl p-5 md:p-6">
+      <div className="flex items-center justify-between mb-6">
+        <p className="text-sm text-gray-400">{title}</p>
+        <div className={`p-3 rounded-xl ${background} ${color}`}>
           {icon}
         </div>
-        <span className="text-[10px] font-black uppercase tracking-widest text-gray-500">Auditado</span>
       </div>
-      <div className="space-y-1">
-        <p className="text-gray-500 text-[10px] uppercase font-black tracking-widest">{title}</p>
-        <h2 className={`text-3xl font-black tracking-tight ${textColor}`}>{value}</h2>
-      </div>
+
+      <p className={`text-2xl font-bold break-words ${color}`}>
+        {value}
+      </p>
     </div>
-  )
+  );
 }
 
-function SkeletonCard() {
+function MovementCard({
+  title,
+  value,
+  icon,
+  color,
+}: {
+  title: string;
+  value: string;
+  icon: React.ReactNode;
+  color: string;
+}) {
   return (
-    <div className="bg-[#161A1F] border border-white/5 p-8 rounded-[2rem] shadow-xl space-y-4 animate-pulse">
-      <div className="flex items-center justify-between">
-        <div className="w-12 h-12 bg-white/5 rounded-2xl" />
-        <div className="w-16 h-3 bg-white/5 rounded" />
+    <div className="bg-[#0B0E11] border border-white/5 rounded-xl p-5">
+      <div className={`flex items-center gap-2 mb-4 ${color}`}>
+        {icon}
+        <span className="text-sm font-medium text-gray-300">
+          {title}
+        </span>
       </div>
-      <div className="space-y-2">
-        <div className="w-24 h-3 bg-white/5 rounded" />
-        <div className="w-36 h-8 bg-white/5 rounded-lg" />
-      </div>
+
+      <p className="text-xl font-bold text-white">{value}</p>
     </div>
-  )
+  );
+}
+
+function SmallCard({
+  title,
+  value,
+  icon,
+  valueColor = "text-white",
+}: {
+  title: string;
+  value: string;
+  icon: React.ReactNode;
+  valueColor?: string;
+}) {
+  return (
+    <div className="bg-[#0B0E11] border border-white/5 rounded-xl p-5">
+      <div className="flex items-center gap-2 mb-4 text-gray-400">
+        {icon}
+        <span className="text-sm">{title}</span>
+      </div>
+
+      <p className={`text-xl font-bold break-words ${valueColor}`}>
+        {value}
+      </p>
+    </div>
+  );
 }

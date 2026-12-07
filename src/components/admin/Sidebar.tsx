@@ -1,5 +1,5 @@
 
-import { NavLink, useNavigate } from "react-router-dom"
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -17,41 +17,83 @@ import {
   Package,
   MessageCircle,
   ShieldCheck,
-} from "lucide-react"
+} from "lucide-react";
 import { useAdminPermissions } from "../../contexts/AdminPermissionsContext";
 
 const sectionTitle =
-  "px-4 pt-7 pb-3 text-[10px] uppercase text-gray-400 font-extrabold tracking-[0.16em]"
+  "px-4 pt-7 pb-3 text-[10px] uppercase text-gray-400 font-extrabold tracking-[0.16em]";
 
 const linkBase =
-  "flex items-center gap-3 px-4 py-3 text-[13px] font-medium rounded-xl transition-all duration-200 group relative"
+  "flex items-center gap-3 px-4 py-3 text-[13px] font-medium rounded-xl transition-all duration-200 group relative";
 
 export default function Sidebar() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+
+  const {
+  fullName,
+  email,
+  isSuperAdmin,
+  hasPermission,
+  loading,
+} = useAdminPermissions();
 
   function handleLogout() {
-    localStorage.removeItem("token")
-    navigate("/login", { replace: true })
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    navigate("/login", { replace: true });
   }
 
-  const { isSuperAdmin } = useAdminPermissions();
+  // O Admin Geral tem acesso total.
+  // Os restantes administradores precisam da permissão view.
+  function canView(module: string): boolean {
+    return isSuperAdmin || hasPermission(`${module}.view`);
+  }
+
+  // Não mostrar menus enquanto as permissões estão a carregar.
+  const permissionsReady = !loading;
+
+  const showDashboard = permissionsReady && canView("dashboard");
+  const showUsers = permissionsReady && canView("users");
+  const showFinances = permissionsReady && canView("finance");
+  const showCommissions = permissionsReady && canView("commissions");
+  const showCalendar = permissionsReady && canView("commissions");
+  const showSupportSettings =
+    permissionsReady && canView("support-settings");
+  const showPartners = permissionsReady && canView("partners");
+  const showAKI = permissionsReady && canView("aki");
+  const showRedotPay = permissionsReady && canView("redotpay");
+  const showLogs = permissionsReady && canView("logs");
+  const showNotifications =
+    permissionsReady && canView("notifications");
+
+  // Estes módulos precisam de confirmação do catálogo/backend.
+  const show5Linhas = permissionsReady && canView("sales-settings");
+  const showOperations = permissionsReady && canView("service-requests");
+
+  const showSettings = permissionsReady && canView("sales-settings");
+
+  const hasManagementItems =
+    showUsers || showFinances || showCommissions || showCalendar;
+
+  const hasConfigurationItems =
+    showSettings || showSupportSettings;
+
+  const hasIntegrationItems =
+    showPartners || show5Linhas || showAKI || showRedotPay;
+
+  const hasSystemItems =
+    showLogs || showNotifications || showOperations;
 
   return (
     <aside className="w-64 h-screen bg-[#0B0E11] border-r border-[#1E2329] flex flex-col flex-shrink-0 select-none">
 
-      {/* IDENTIDADE EMATEA */}
-<div className="h-20 flex items-center px-5 border-b border-[#1E2329] flex-shrink-0">
-  <div className="flex items-center gap-3">
+      
+    
+{/* IDENTIDADE EMATEA E ADMINISTRADOR */}
+<div className="flex flex-col px-5 pt-5 pb-4 border-b border-[#1E2329] flex-shrink-0">
 
-    {/* LOGOTIPO CIRCULAR */}
-    <div className="w-11 h-11 min-w-11 rounded-full overflow-hidden border-2 border-emerald-500/30 bg-[#101820] shadow-lg shadow-emerald-500/10">
-      <img
-        src="/logo-ematea.png"
-        alt="Logotipo EMATEA"
-        className="block w-full h-full object-cover scale-[1.15]"
-      />
-    </div>
-
+  {/* MARCA EMATEA */}
+  <div className="flex items-center pb-5">
     <div className="flex flex-col">
       <span className="font-black text-white tracking-[0.15em] text-sm">
         EMATEA
@@ -61,123 +103,235 @@ export default function Sidebar() {
         Admin Control
       </span>
     </div>
+  </div>
 
+  {/* ADMINISTRADOR AUTENTICADO */}
+  <div className="flex items-center gap-3 p-3 rounded-xl bg-[#121820] border border-[#222B35]">
+
+    {/* LOGOTIPO NO CÍRCULO */}
+    <div className="w-11 h-11 min-w-11 rounded-full overflow-hidden border-2 border-emerald-500/30 bg-[#101820] shadow-lg shadow-emerald-500/10">
+      <img
+        src="/logo-ematea.png"
+        alt="EMATEA"
+        className="w-full h-full object-cover scale-[1.15]"
+      />
+    </div>
+
+    {/* DADOS DO ADMINISTRADOR */}
+    <div className="min-w-0 flex-1">
+      <p className="text-white text-xs font-semibold truncate">
+        {loading
+          ? "A identificar..."
+          : fullName || "Administrador"}
+      </p>
+
+      <p className="text-[10px] text-gray-500 truncate mt-0.5">
+        {email || "Conta administrativa"}
+      </p>
+
+      <span
+        className={`inline-block mt-1 text-[9px] font-bold tracking-wider ${
+          isSuperAdmin
+            ? "text-amber-400"
+            : "text-emerald-400"
+        }`}
+      >
+        {isSuperAdmin ? "ADMIN GERAL" : "ADMINISTRADOR"}
+      </span>
+    </div>
   </div>
 </div>
 
+
       {/* NAVEGAÇÃO */}
       <div className="flex-1 min-h-0 overflow-hidden">
-        <nav className="h-full overflow-y-auto py-2 px-3 space-y-1
+        <nav
+          className="h-full overflow-y-auto py-2 px-3 space-y-1
           [&::-webkit-scrollbar]:w-1.5
           [&::-webkit-scrollbar-track]:bg-[#0B0E11]
           [&::-webkit-scrollbar-thumb]:bg-[#2B3139]
           [&::-webkit-scrollbar-thumb]:rounded-full
-          hover:[&::-webkit-scrollbar-thumb]:bg-[#3A4149]">
-
+          hover:[&::-webkit-scrollbar-thumb]:bg-[#3A4149]"
+        >
           {/* PAINEL */}
-          <div className={sectionTitle}>Painel</div>
+          {showDashboard && (
+            <>
+              <div className={sectionTitle}>Painel</div>
 
-          <SidebarLink to="/admin" icon={<LayoutDashboard size={18} />}>
-            Dashboard
-          </SidebarLink>
+              <SidebarLink
+                to="/admin"
+                icon={<LayoutDashboard size={18} />}
+              >
+                Dashboard
+              </SidebarLink>
+            </>
+          )}
 
           {/* GESTÃO */}
-          <div className={sectionTitle}>Gestão</div>
+          {hasManagementItems && (
+            <>
+              <div className={sectionTitle}>Gestão</div>
 
-          <SidebarLink to="/admin/users" icon={<Users size={18} />}>
-            Utilizadores
-          </SidebarLink>
+              {showUsers && (
+                <SidebarLink
+                  to="/admin/users"
+                  icon={<Users size={18} />}
+                >
+                  Utilizadores
+                </SidebarLink>
+              )}
 
-          <SidebarLink
-            to="/admin/finances"
-            icon={<Landmark size={18} />}
-          >
-            Finanças
-          </SidebarLink>
+              {showFinances && (
+                <SidebarLink
+                  to="/admin/finances"
+                  icon={<Landmark size={18} />}
+                >
+                  Finanças
+                </SidebarLink>
+              )}
 
-          <SidebarLink to="/admin/commissions" icon={<Repeat size={18} />}>
-            Comissões Gerais
-          </SidebarLink>
+              {showCommissions && (
+                <SidebarLink
+                  to="/admin/commissions"
+                  icon={<Repeat size={18} />}
+                >
+                  Comissões Gerais
+                </SidebarLink>
+              )}
 
-          <SidebarLink
-            to="/admin/commissions/calendar"
-            icon={<CalendarDays size={18} />}
-          >
-            Calendário Geral
-          </SidebarLink>
+              {showCalendar && (
+                <SidebarLink
+                  to="/admin/commissions/calendar"
+                  icon={<CalendarDays size={18} />}
+                >
+                  Calendário Geral
+                </SidebarLink>
+              )}
+            </>
+          )}
 
           {/* CONFIGURAÇÕES */}
-         <div className={sectionTitle}>Configurações</div>
+          {hasConfigurationItems && (
+            <>
+              <div className={sectionTitle}>Configurações</div>
 
-         <SidebarLink to="/admin/settings" icon={<Settings2 size={18} />}>
-           Definições
-         </SidebarLink>
+              {showSettings && (
+                <SidebarLink
+                  to="/admin/settings"
+                  icon={<Settings2 size={18} />}
+                >
+                  Definições
+                </SidebarLink>
+              )}
 
-          <SidebarLink to="/admin/support-settings" icon={<MessageCircle size={18} />}>
-            Configurações de suporte
-          </SidebarLink>
+              {showSupportSettings && (
+                <SidebarLink
+                  to="/admin/support-settings"
+                  icon={<MessageCircle size={18} />}
+                >
+                  Configurações de suporte
+                </SidebarLink>
+              )}
+            </>
+          )}
 
-          {isSuperAdmin && (
-  <NavLink
-    to="/admin/administrators"
-    className={({ isActive }) =>
-      `flex items-center gap-3 px-4 py-3 rounded-lg transition ${
-        isActive
-          ? "bg-amber-500/10 text-amber-400"
-          : "text-neutral-400 hover:bg-neutral-800 hover:text-white"
-      }`
-    }
-  >
-    <ShieldCheck size={18} />
-    <span>Administradores</span>
-  </NavLink>
-)}
+          {/* ADMINISTRADORES */}
+          {permissionsReady && isSuperAdmin && (
+            <>
+              <div className={sectionTitle}>Segurança</div>
+
+              <NavLink
+                to="/admin/administrators"
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+                    isActive
+                      ? "bg-amber-500/10 text-amber-400"
+                      : "text-neutral-400 hover:bg-neutral-800 hover:text-white"
+                  }`
+                }
+              >
+                <ShieldCheck size={18} />
+                <span>Administradores</span>
+              </NavLink>
+            </>
+          )}
 
           {/* INTEGRAÇÕES */}
-          <div className={sectionTitle}>Integrações</div>
+          {hasIntegrationItems && (
+            <>
+              <div className={sectionTitle}>Integrações</div>
 
-          <SidebarLink
-            to="/admin/partners"
-            icon={<Handshake size={18} />}
-          >
-            Parceiros
-          </SidebarLink>
+              {showPartners && (
+                <SidebarLink
+                  to="/admin/partners"
+                  icon={<Handshake size={18} />}
+                >
+                  Parceiros
+                </SidebarLink>
+              )}
 
-          <SidebarLink
-            to="/admin/5linhas"
-            icon={<Server size={18} />}
-          >
-            5 Linhas
-          </SidebarLink>
+              {show5Linhas && (
+                <SidebarLink
+                  to="/admin/5linhas"
+                  icon={<Server size={18} />}
+                >
+                  5 Linhas
+                </SidebarLink>
+              )}
 
-          <SidebarLink to="/admin/aki/products" icon={<Package size={18} />}>
-            Produtos AKI
-          </SidebarLink>
+              {showAKI && (
+                <SidebarLink
+                  to="/admin/aki/products"
+                  icon={<Package size={18} />}
+                >
+                  Produtos AKI
+                </SidebarLink>
+              )}
 
-          <SidebarLink
-            to="/admin/redotpay"
-            icon={<Wallet size={18} />}
-          >
-            RedotPay
-          </SidebarLink>
+              {showRedotPay && (
+                <SidebarLink
+                  to="/admin/redotpay"
+                  icon={<Wallet size={18} />}
+                >
+                  RedotPay
+                </SidebarLink>
+              )}
+            </>
+          )}
 
           {/* SISTEMA */}
-          <div className={sectionTitle}>Sistema</div>
+          {hasSystemItems && (
+            <>
+              <div className={sectionTitle}>Sistema</div>
 
-          <SidebarLink to="/admin/logs" icon={<FileText size={18} />}>
-            Logs
-          </SidebarLink>
+              {showLogs && (
+                <SidebarLink
+                  to="/admin/logs"
+                  icon={<FileText size={18} />}
+                >
+                  Logs
+                </SidebarLink>
+              )}
 
-          <SidebarLink to="/admin/notifications" icon={<Bell size={18} />}>
-            Notificações
-          </SidebarLink>
+              {showNotifications && (
+                <SidebarLink
+                  to="/admin/notifications"
+                  icon={<Bell size={18} />}
+                >
+                  Notificações
+                </SidebarLink>
+              )}
 
-          <SidebarLink
-            to="/admin/operations"
-            icon={<ClipboardList size={18} />}
-          >
-            Operações Administrativas
-          </SidebarLink>
+              {showOperations && (
+                <SidebarLink
+                  to="/admin/operations"
+                  icon={<ClipboardList size={18} />}
+                >
+                  Operações Administrativas
+                </SidebarLink>
+              )}
+            </>
+          )}
 
           <div className="h-5" />
         </nav>
@@ -195,7 +349,7 @@ export default function Sidebar() {
         </button>
       </div>
     </aside>
-  )
+  );
 }
 
 function SidebarLink({
@@ -203,9 +357,9 @@ function SidebarLink({
   icon,
   children,
 }: {
-  to: string
-  icon?: React.ReactNode
-  children: React.ReactNode
+  to: string;
+  icon?: React.ReactNode;
+  children: React.ReactNode;
 }) {
   return (
     <NavLink
@@ -239,5 +393,5 @@ function SidebarLink({
         </>
       )}
     </NavLink>
-  )
+  );
 }

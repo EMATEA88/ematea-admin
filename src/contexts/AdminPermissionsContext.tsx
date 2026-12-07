@@ -10,6 +10,9 @@ import {
 import { api } from "../services/api";
 
 interface AdminPermissionsData {
+  fullName: string | null;
+  email: string | null;
+  role: string | null;
   isSuperAdmin: boolean;
   permissions: string[];
 }
@@ -29,6 +32,10 @@ export function AdminPermissionsProvider({
 }: {
   children: ReactNode;
 }) {
+  const [fullName, setFullName] = useState<string | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(null);
+
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [permissions, setPermissions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,17 +50,24 @@ export function AdminPermissionsProvider({
         "/admin/permissions/me"
       );
 
+      setFullName(data.fullName || null);
+      setEmail(data.email || null);
+      setRole(data.role || null);
       setIsSuperAdmin(data.isSuperAdmin === true);
+
       setPermissions(
         Array.isArray(data.permissions) ? data.permissions : []
       );
     } catch (err: any) {
+      setFullName(null);
+      setEmail(null);
+      setRole(null);
       setIsSuperAdmin(false);
       setPermissions([]);
 
       setError(
         err?.response?.data?.error ||
-          "Não foi possível carregar as permissões."
+          "Não foi possível carregar os dados do administrador."
       );
     } finally {
       setLoading(false);
@@ -74,6 +88,9 @@ export function AdminPermissionsProvider({
   return (
     <AdminPermissionsContext.Provider
       value={{
+        fullName,
+        email,
+        role,
         isSuperAdmin,
         permissions,
         loading,

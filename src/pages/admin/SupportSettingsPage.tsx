@@ -45,8 +45,7 @@ export default function SupportSettingsPage() {
       setLoading(true);
       setFeedback(null);
 
-      const response =
-        await adminSupportSettingsService.getSettings();
+      const response = await adminSupportSettingsService.getSettings();
 
       if (!response.success || !response.settings) {
         throw new Error("Não foi possível carregar as configurações.");
@@ -70,7 +69,7 @@ export default function SupportSettingsPage() {
   }, []);
 
   useEffect(() => {
-    fetchSettings();
+    void fetchSettings();
   }, [fetchSettings]);
 
   function handleChange(
@@ -81,7 +80,6 @@ export default function SupportSettingsPage() {
       ...previous,
       [field]: value,
     }));
-
     setFeedback(null);
   }
 
@@ -125,10 +123,7 @@ export default function SupportSettingsPage() {
     const validationError = validateSettings();
 
     if (validationError) {
-      setFeedback({
-        type: "error",
-        message: validationError,
-      });
+      setFeedback({ type: "error", message: validationError });
       return;
     }
 
@@ -152,7 +147,7 @@ export default function SupportSettingsPage() {
 
       setFeedback({
         type: "success",
-        message: "Configurações de suporte atualizadas com sucesso.",
+        message: "Configurações atualizadas com sucesso.",
       });
     } catch (error: any) {
       console.error("SUPPORT_SETTINGS_UPDATE_ERROR:", error);
@@ -171,177 +166,149 @@ export default function SupportSettingsPage() {
   }
 
   const whatsappNumber = settings.whatsappNumber.trim();
+  const groupUrl = settings.whatsappGroupUrl.trim();
 
   const whatsappPreview = whatsappNumber
     ? `https://wa.me/${whatsappNumber}`
     : "";
 
-  const groupUrl = settings.whatsappGroupUrl.trim();
-
   const formattedDate = settings.updatedAt
     ? new Date(settings.updatedAt).toLocaleString("pt-PT")
-    : "Sem informação disponível";
+    : "Sem informação";
 
   return (
-    <div className="min-h-screen bg-[#0B0E11] text-white p-4 md:p-8">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="w-full min-h-screen bg-[#0B0E11] text-white p-5 md:p-8">
+      <div className="max-w-6xl mx-auto space-y-6">
 
-        {/* HEADER */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        {/* CABEÇALHO */}
+        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/5 pb-5">
           <div>
-            <h1 className="text-2xl font-bold text-white">
+            <h1 className="text-xl md:text-2xl font-bold">
               Configurações de suporte
             </h1>
-
-            <p className="text-sm text-gray-400 mt-1">
-              Gerencie os contactos oficiais de atendimento e a comunidade EMATEA.
+            <p className="text-sm text-gray-500 mt-1">
+              Contactos oficiais da EMATEA
             </p>
           </div>
 
-          {!loading && (
-            <div className="flex items-center gap-2">
-              {!editing ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={fetchSettings}
-                    disabled={loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#303943] px-4 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-[#151A20] disabled:opacity-50"
-                  >
-                    <RefreshCw size={16} />
-                    Atualizar
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleEdit}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500"
-                  >
-                    <Pencil size={16} />
-                    Editar
-                  </button>
-                </>
-              ) : (
+          <div className="flex items-center gap-2">
+            {!editing ? (
+              <>
                 <button
                   type="button"
-                  onClick={handleCancel}
-                  disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#303943] px-4 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-[#151A20] disabled:opacity-50"
+                  onClick={() => void fetchSettings()}
+                  disabled={loading}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#161A1F] border border-white/10 text-sm hover:bg-[#20262D] disabled:opacity-50"
                 >
-                  <X size={16} />
-                  Cancelar edição
+                  <RefreshCw
+                    size={16}
+                    className={loading ? "animate-spin" : ""}
+                  />
+                  Atualizar
                 </button>
-              )}
-            </div>
-          )}
-        </div>
+
+                <button
+                  type="button"
+                  onClick={handleEdit}
+                  disabled={loading || !settings.updatedAt}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-sm font-semibold hover:bg-emerald-500 disabled:opacity-50"
+                >
+                  <Pencil size={16} />
+                  Editar
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={saving}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/10 text-sm hover:bg-white/5 disabled:opacity-50"
+              >
+                <X size={16} />
+                Cancelar
+              </button>
+            )}
+          </div>
+        </header>
 
         {/* FEEDBACK */}
         {feedback && (
           <div
-            className={`flex items-start gap-3 rounded-lg border p-4 ${
+            className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm ${
               feedback.type === "success"
                 ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                 : "border-red-500/30 bg-red-500/10 text-red-400"
             }`}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 size={19} className="shrink-0" />
+              <CheckCircle2 size={18} />
             ) : (
-              <AlertCircle size={19} className="shrink-0" />
+              <AlertCircle size={18} />
             )}
-
-            <p className="text-sm">{feedback.message}</p>
+            {feedback.message}
           </div>
         )}
 
-        {/* LOADING */}
+        {/* CARREGAMENTO */}
         {loading ? (
-          <div className="flex items-center justify-center py-24 text-gray-400">
-            <RefreshCw size={20} className="animate-spin mr-3" />
-            A carregar configurações...
+          <div className="flex items-center justify-center py-20 text-gray-400">
+            <RefreshCw size={19} className="animate-spin mr-3" />
+            A carregar...
           </div>
         ) : (
           <>
-            {/* CONTACT INFORMATION */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
-              {/* WHATSAPP SUPPORT */}
-              <section className="rounded-xl border border-[#252B32] bg-[#12171C] overflow-hidden">
-                <div className="flex items-center gap-3 p-5 border-b border-[#252B32]">
-                  <div className="rounded-lg bg-emerald-500/10 p-3 text-emerald-400">
+              {/* WHATSAPP */}
+              <section className="rounded-2xl border border-white/5 bg-[#161A1F] overflow-hidden">
+                <div className="flex items-center gap-3 px-5 py-4 border-b border-white/5">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400">
                     <MessageCircle size={21} />
                   </div>
-
                   <div>
                     <h2 className="font-semibold text-white">
                       Atendimento WhatsApp
                     </h2>
-
-                    <p className="text-xs text-gray-400 mt-1">
-                      Contacto oficial do suporte EMATEA.
+                    <p className="text-xs text-gray-500">
+                      Contacto oficial
                     </p>
                   </div>
                 </div>
 
-                <div className="p-5 space-y-4">
+                <div className="p-5">
                   {editing ? (
-                    <>
-                      <div className="space-y-2">
-                        <label
-                          htmlFor="whatsappNumber"
-                          className="text-sm font-medium text-gray-300"
-                        >
-                          Número de WhatsApp
-                        </label>
+                    <div className="space-y-3">
+                      <label
+                        htmlFor="whatsappNumber"
+                        className="text-xs font-medium text-gray-400"
+                      >
+                        Número internacional
+                      </label>
 
-                        <input
-                          id="whatsappNumber"
-                          type="tel"
-                          inputMode="numeric"
-                          value={settings.whatsappNumber}
-                          onChange={(event) =>
-                            handleChange(
-                              "whatsappNumber",
-                              event.target.value
-                            )
-                          }
-                          placeholder="244928270636"
-                          maxLength={15}
-                          className="w-full rounded-lg border border-[#303943] bg-[#0B0E11] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-500"
-                        />
+                      <input
+                        id="whatsappNumber"
+                        type="tel"
+                        inputMode="numeric"
+                        value={settings.whatsappNumber}
+                        onChange={(event) =>
+                          handleChange("whatsappNumber", event.target.value)
+                        }
+                        placeholder="244928270636"
+                        maxLength={15}
+                        className="w-full rounded-xl border border-white/10 bg-[#0B0E11] px-4 py-3 text-sm outline-none focus:border-emerald-500"
+                      />
 
-                        <p className="text-xs text-gray-500">
-                          Inclua o indicativo internacional. Utilize apenas dígitos.
-                        </p>
-                      </div>
-
-                      {whatsappPreview && (
-                        <a
-                          href={whatsappPreview}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300"
-                        >
-                          Testar contacto
-                          <ExternalLink size={14} />
-                        </a>
-                      )}
-                    </>
+                      <p className="text-xs text-gray-500">
+                        Apenas dígitos, incluindo o indicativo do país.
+                      </p>
+                    </div>
                   ) : (
-                    <>
-                      <div>
-                        <p className="text-xs text-gray-500 mb-2">
-                          NÚMERO CONFIGURADO
-                        </p>
-
-                        <div className="flex items-center gap-3">
-                          <Phone size={17} className="text-emerald-400" />
-
-                          <span className="text-lg font-semibold text-white tracking-wide">
-                            {settings.whatsappNumber || "Não configurado"}
-                          </span>
-                        </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Phone size={18} className="text-emerald-400 shrink-0" />
+                        <span className="font-semibold text-white break-all">
+                          {settings.whatsappNumber || "Não configurado"}
+                        </span>
                       </div>
 
                       {whatsappPreview && (
@@ -349,41 +316,39 @@ export default function SupportSettingsPage() {
                           href={whatsappPreview}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-sm text-emerald-400 hover:text-emerald-300"
+                          title="Abrir conversa"
+                          className="p-2 rounded-lg text-emerald-400 hover:bg-emerald-500/10"
                         >
-                          Abrir conversa
-                          <ExternalLink size={14} />
+                          <ExternalLink size={17} />
                         </a>
                       )}
-                    </>
+                    </div>
                   )}
                 </div>
               </section>
 
-              {/* WHATSAPP COMMUNITY */}
-              <section className="rounded-xl border border-[#252B32] bg-[#12171C] overflow-hidden">
-                <div className="flex items-center gap-3 p-5 border-b border-[#252B32]">
-                  <div className="rounded-lg bg-blue-500/10 p-3 text-blue-400">
+              {/* COMUNIDADE */}
+              <section className="rounded-2xl border border-white/5 bg-[#161A1F] overflow-hidden">
+                <div className="flex items-center gap-3 px-5 py-4 border-b border-white/5">
+                  <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-400">
                     <Users size={21} />
                   </div>
-
                   <div>
                     <h2 className="font-semibold text-white">
                       Comunidade EMATEA
                     </h2>
-
-                    <p className="text-xs text-gray-400 mt-1">
-                      Grupo oficial da comunidade WhatsApp.
+                    <p className="text-xs text-gray-500">
+                      Grupo oficial
                     </p>
                   </div>
                 </div>
 
-                <div className="p-5 space-y-4">
+                <div className="p-5">
                   {editing ? (
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <label
                         htmlFor="whatsappGroupUrl"
-                        className="text-sm font-medium text-gray-300"
+                        className="text-xs font-medium text-gray-400"
                       >
                         Link de convite
                       </label>
@@ -393,79 +358,68 @@ export default function SupportSettingsPage() {
                         type="url"
                         value={settings.whatsappGroupUrl}
                         onChange={(event) =>
-                          handleChange(
-                            "whatsappGroupUrl",
-                            event.target.value
-                          )
+                          handleChange("whatsappGroupUrl", event.target.value)
                         }
                         placeholder="https://chat.whatsapp.com/..."
-                        className="w-full rounded-lg border border-[#303943] bg-[#0B0E11] px-4 py-3 text-sm text-white outline-none transition focus:border-blue-500"
+                        className="w-full rounded-xl border border-white/10 bg-[#0B0E11] px-4 py-3 text-sm outline-none focus:border-blue-500"
                       />
                     </div>
                   ) : (
-                    <div>
-                      <p className="text-xs text-gray-500 mb-2">
-                        LINK DE CONVITE
-                      </p>
-
-                      <p className="text-sm text-gray-200 break-all">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm text-gray-300 break-all min-w-0">
                         {settings.whatsappGroupUrl || "Não configurado"}
-                      </p>
-                    </div>
-                  )}
+                      </span>
 
-                  {groupUrl && (
-                    <a
-                      href={groupUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm text-blue-400 hover:text-blue-300"
-                    >
-                      Abrir comunidade
-                      <ExternalLink size={14} />
-                    </a>
+                      {groupUrl && (
+                        <a
+                          href={groupUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Abrir comunidade"
+                          className="p-2 rounded-lg text-blue-400 hover:bg-blue-500/10 shrink-0"
+                        >
+                          <ExternalLink size={17} />
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
               </section>
             </div>
 
-            {/* EDIT ACTIONS */}
+            {/* GUARDAR */}
             {editing && (
-              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 border-t border-[#252B32] pt-5">
+              <div className="flex justify-end gap-3 border-t border-white/5 pt-5">
                 <button
                   type="button"
                   onClick={handleCancel}
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#303943] px-5 py-3 text-sm font-medium text-gray-300 transition hover:bg-[#151A20] disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl border border-white/10 text-sm hover:bg-white/5 disabled:opacity-50"
                 >
-                  <X size={16} />
                   Cancelar
                 </button>
 
                 <button
                   type="button"
-                  onClick={handleSave}
+                  onClick={() => void handleSave()}
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-sm font-semibold hover:bg-emerald-500 disabled:opacity-50"
                 >
                   {saving ? (
-                    <RefreshCw size={17} className="animate-spin" />
+                    <RefreshCw size={16} className="animate-spin" />
                   ) : (
-                    <Save size={17} />
+                    <Save size={16} />
                   )}
-
                   {saving ? "A guardar..." : "Guardar alterações"}
                 </button>
               </div>
             )}
 
-            {/* LAST UPDATE */}
-            <div className="flex items-center justify-end gap-2 border-t border-[#1E2329] pt-4 text-xs text-gray-500">
+            {/* DATA */}
+            <footer className="flex items-center justify-end gap-2 text-xs text-gray-500 pt-2">
               <CalendarClock size={14} />
-              <span>
-                Última atualização: {formattedDate}
-              </span>
-            </div>
+              Última atualização: {formattedDate}
+            </footer>
           </>
         )}
       </div>
