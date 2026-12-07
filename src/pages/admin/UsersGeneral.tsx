@@ -42,6 +42,7 @@ export default function Users() {
   const [search, setSearch] = useState("")
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [amount, setAmount] = useState("")
+  const [reason, setReason] = useState("")
   const [submitting, setSubmitting] = useState(false)
   
   const [previewImage, setPreviewImage] = useState<{ src: string; label: string } | null>(null)
@@ -112,22 +113,46 @@ export default function Users() {
   }
 
   async function adjustBalance(action: "ADD" | "SUBTRACT") {
-    if (!amount || Number(amount) <= 0) {
+    if (!selectedUser) return
+
+    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
       toast.error("Insira um valor válido")
       return
     }
-    if (!selectedUser) return
+
+    const movementReason = reason.trim()
+
+    if (movementReason.length < 3) {
+      toast.error("Informe o motivo da movimentação")
+      return
+    }
+
+    if (movementReason.length > 250) {
+      toast.error("O motivo não pode ultrapassar 250 caracteres")
+      return
+    }
 
     try {
       setSubmitting(true)
+
       const result = await AdminService.adjustUserBalance(selectedUser.id, {
         amount: Number(amount),
         action,
+        reason: movementReason,
       })
+
       setSelectedUser({ ...selectedUser, balance: result.balance })
       setAmount("")
+      setReason("")
+
+      await openUser(selectedUser.id)
       await load()
-      toast.success("Saldo atualizado com sucesso")
+
+      toast.success(
+        action === "ADD"
+          ? "Crédito realizado com sucesso"
+          : "Débito realizado com sucesso"
+      )
     } catch (err: any) {
       toast.error(err?.response?.data?.error || "Erro ao ajustar saldo")
     } finally {
@@ -329,31 +354,61 @@ export default function Users() {
               )}
             </div>
 
-            <div className="border-t border-white/5 pt-6 space-y-3">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Ajuste Manual de Ativos (Saldo)</p>
-              <div className="flex gap-3">
-                <input
-                  type="number"
-                  placeholder="0.00"
-                  className="flex-1 bg-[#0B0E11] border border-white/5 px-4 py-3 rounded-xl focus:outline-none focus:border-emerald-500 font-bold text-sm text-white placeholder-gray-600"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+            <div className="border-t border-white/5 pt-6 space-y-4">
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                Ajuste Manual de Saldo
+              </p>
+
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="Valor em Kz"
+                className="w-full bg-[#0B0E11] border border-white/5 px-4 py-3 rounded-xl focus:outline-none focus:border-emerald-500 font-bold text-sm text-white placeholder-gray-600"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                disabled={submitting}
+              />
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-gray-400">
+                  Motivo da movimentação
+                </label>
+                <textarea
+                  placeholder="Descreva o motivo deste crédito ou débito..."
+                  maxLength={250}
+                  rows={3}
+                  className="w-full resize-none bg-[#0B0E11] border border-white/5 px-4 py-3 rounded-xl focus:outline-none focus:border-emerald-500 text-sm text-white placeholder-gray-600"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  disabled={submitting}
                 />
-                <button 
-                  disabled={submitting} 
-                  className="px-5 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl active:scale-95 transition flex items-center justify-center cursor-pointer disabled:opacity-50" 
+                <p className="text-right text-[10px] text-gray-500">
+                  {reason.length}/250
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  disabled={submitting || !amount || !reason.trim()}
+                  className="py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-bold rounded-xl active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={() => adjustBalance("ADD")}
-                  title="Adicionar Saldo"
+                  title="Adicionar saldo"
                 >
                   <Plus size={18} weight="bold" />
+                  Adicionar
                 </button>
-                <button 
-                  disabled={submitting} 
-                  className="px-5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-bold rounded-xl active:scale-95 transition flex items-center justify-center cursor-pointer disabled:opacity-50" 
+
+                <button
+                  type="button"
+                  disabled={submitting || !amount || !reason.trim()}
+                  className="py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 font-bold rounded-xl active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={() => adjustBalance("SUBTRACT")}
-                  title="Remover Saldo"
+                  title="Subtrair saldo"
                 >
                   <Minus size={18} weight="bold" />
+                  Subtrair
                 </button>
               </div>
             </div>

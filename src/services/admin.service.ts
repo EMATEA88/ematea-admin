@@ -53,13 +53,23 @@ export const AdminService = {
     return data
   },
 
-  adjustUserBalance: async (
-    id: number,
-    payload: { amount: number; action: "ADD" | "SUBTRACT" }
-  ) => {
-    const { data } = await api.patch(`/admin/users/${id}/balance`, payload)
-    return data
-  },
+  
+adjustUserBalance: async (
+  id: number,
+  payload: {
+    amount: number;
+    action: "ADD" | "SUBTRACT";
+    reason: string;
+  }
+) => {
+  const { data } = await api.patch(
+    `/admin/users/${id}/balance`,
+    payload
+  );
+
+  return data;
+},
+
 
   blockUser: async (id: number) => {
     const { data } = await api.patch(`/admin/users/${id}/block`)
