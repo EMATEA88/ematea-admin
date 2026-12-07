@@ -4,7 +4,7 @@ import AkiOverviewPage from './AkiOverviewPage';
 import AkiBusinessPage from './AkiBusinessPage';
 import AkiLogsPage from './AkiLogsPage';
 import AkiAuditPage from './AkiAuditPage';
-import { Cpu, ShieldCheck, FileText } from '@phosphor-icons/react';
+import { Cpu, FileText } from '@phosphor-icons/react';
 
 type Tab =
   | 'overview'
@@ -32,73 +32,68 @@ export default function AkiParentDashboard() {
 
   useEffect(() => {
     if (activeTab === 'reports') return;
-    fetchDashboardData();
+    void fetchDashboardData();
   }, [activeTab, fetchDashboardData]);
 
   const tabClass = (tab: Tab) =>
-    `px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all cursor-pointer ${
+    `px-4 py-2.5 rounded-xl font-semibold text-xs transition-colors cursor-pointer whitespace-nowrap ${
       activeTab === tab
-        ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20 shadow-lg'
-        : 'text-gray-400 hover:text-white hover:bg-white/5'
+        ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+        : 'text-gray-400 border border-transparent hover:text-white hover:bg-white/5'
     }`;
 
   return (
     <div className="min-h-screen bg-[#0B0E11] text-white font-sans">
-      <div className="max-w-[1600px] mx-auto p-5 md:p-10 space-y-8">
+      <div className="max-w-[1600px] mx-auto p-5 md:p-8 space-y-6">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-white/5 pb-6">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight">
+            FINANÇA EMATEA
+          </h1>
 
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 border-b border-white/5 pb-8">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/25">
-                Ecossistema AKI
-              </span>
-              <span className="text-gray-500 text-xs">•</span>
-              <span className="text-gray-400 text-xs font-mono">
-                Integration Services
-              </span>
-            </div>
-
-            <h1 className="text-2xl md:text-3xl font-black tracking-tight uppercase">
-              Painel Geral &amp; Controlo AKI
-            </h1>
-
-            <p className="text-gray-400 text-sm flex items-center gap-2">
-              <ShieldCheck size={16} className="text-blue-400 shrink-0" />
-              Gestão da integração, transações e auditorias AKI.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 bg-[#161A1F] p-1.5 rounded-2xl border border-white/5 shadow-xl flex-wrap">
+          <nav
+            aria-label="Secções AKI"
+            className="flex items-center gap-2 bg-[#161A1F] p-1.5 rounded-xl border border-white/5 flex-wrap"
+          >
             <button
+              type="button"
               onClick={() => setActiveTab('overview')}
+              aria-current={activeTab === 'overview' ? 'page' : undefined}
               className={tabClass('overview')}
             >
-              Visão Geral &amp; API
+              Visão geral
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('business')}
+              aria-current={activeTab === 'business' ? 'page' : undefined}
               className={tabClass('business')}
             >
-              Negócio &amp; Finanças
+              Financeiro
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('logs')}
+              aria-current={activeTab === 'logs' ? 'page' : undefined}
               className={tabClass('logs')}
             >
               Histórico
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('audit')}
+              aria-current={activeTab === 'audit' ? 'page' : undefined}
               className={tabClass('audit')}
             >
               Auditoria
             </button>
 
             <button
+              type="button"
               onClick={() => setActiveTab('reports')}
+              aria-current={activeTab === 'reports' ? 'page' : undefined}
               className={tabClass('reports')}
             >
               <span className="inline-flex items-center gap-2">
@@ -106,7 +101,7 @@ export default function AkiParentDashboard() {
                 Relatórios 5Linhas
               </span>
             </button>
-          </div>
+          </nav>
         </div>
 
         {activeTab === 'reports' ? (
@@ -122,8 +117,8 @@ export default function AkiParentDashboard() {
             <div className="bg-[#161A1F] border border-white/5 rounded-2xl p-12 h-72 flex items-center justify-center">
               <div className="flex items-center gap-3 text-gray-500">
                 <Cpu className="animate-spin text-blue-400" size={24} />
-                <span className="text-xs font-black uppercase tracking-widest">
-                  A carregar dados da AKI...
+                <span className="text-xs font-medium">
+                  A carregar...
                 </span>
               </div>
             </div>
@@ -141,9 +136,7 @@ export default function AkiParentDashboard() {
               <AkiBusinessPage data={dashboardData} />
             )}
 
-            {activeTab === 'logs' && (
-              <AkiLogsPage />
-            )}
+            {activeTab === 'logs' && <AkiLogsPage />}
 
             {activeTab === 'audit' && (
               <AkiAuditPage data={dashboardData} />

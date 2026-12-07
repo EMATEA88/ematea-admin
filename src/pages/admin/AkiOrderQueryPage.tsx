@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Search,
   RefreshCw,
-  ShieldCheck,
   Server,
   Copy,
   Check,
@@ -15,7 +14,6 @@ import {
   CircleCheck,
   CircleX,
   Loader2,
-  Lock,
 } from "lucide-react";
 
 import { adminAkiService } from "../../services/adminAki.service";
@@ -148,7 +146,7 @@ function InfoCard({
   icon: any;
 }) {
   return (
-    <div className="relative overflow-hidden bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 transition-all duration-300 hover:border-slate-700/80 hover:bg-slate-900/80 group">
+    <div className="relative overflow-hidden bg-[#11161C] border border-white/10 rounded-2xl p-5 transition-all duration-300 hover:border-slate-700/80 hover:bg-slate-900/80 group">
       <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/5 rounded-full blur-2xl group-hover:bg-cyan-500/10 transition-all pointer-events-none" />
       <div className="flex items-center gap-2.5 text-slate-400 mb-3">
         <div className="p-2 rounded-xl bg-slate-800/80 border border-slate-700/50 text-cyan-400">
@@ -167,7 +165,7 @@ function InfoCard({
 
 function SkeletonCard() {
   return (
-    <div className="bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 animate-pulse">
+    <div className="bg-[#11161C] border border-white/10 rounded-2xl p-5 animate-pulse">
       <div className="flex items-center gap-2.5 mb-3">
         <div className="w-8 h-8 rounded-xl bg-slate-800" />
         <div className="h-3 w-24 bg-slate-800 rounded" />
@@ -188,7 +186,7 @@ function SkeletonResult() {
         <div className="h-8 w-36 bg-slate-800/80 rounded-lg" />
       </div>
 
-      <div className="bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 md:p-8 space-y-6">
+      <div className="bg-[#11161C] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-slate-800" />
@@ -211,7 +209,7 @@ function SkeletonResult() {
         <SkeletonCard />
       </div>
 
-      <div className="bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-6 space-y-4">
+      <div className="bg-[#11161C] border border-white/10 rounded-2xl p-6 space-y-4">
         <div className="flex justify-between items-center">
           <div className="h-4 w-40 bg-slate-800 rounded" />
           <div className="h-8 w-28 bg-slate-800 rounded-lg" />
@@ -359,96 +357,25 @@ export default function AkiOrderQueryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07090E] text-slate-100 font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
-      {/* Background radial ambient lights for fintech depth */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px]" />
-        <div className="absolute top-1/3 -right-40 w-96 h-96 bg-blue-600/10 rounded-full blur-[140px]" />
-      </div>
-
-      <div className="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8">
+    <div className="min-h-screen bg-[#0B0E11] text-gray-100 font-sans">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-6">
         
-        {/* HEADER */}
-        <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-800/80 pb-8">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[11px] font-bold uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                Ecossistema AKI
-              </span>
-              <span className="text-slate-600">/</span>
-              <span className="text-xs font-mono text-slate-400">
-                Gateway Provider Integration
-              </span>
-            </div>
-
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight text-white">
-              Consulta de Ordens
-            </h1>
-
-            <p className="text-slate-400 text-sm max-w-2xl leading-relaxed">
-              Consulta transacional direta na infraestrutura segura da API 5Linhas,
-              com bypass de registos locais da EMATEA para auditoria em tempo real.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-4 bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-2xl px-5 py-4 shadow-xl">
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-              <ShieldCheck size={22} />
-            </div>
-
-            <div>
-              <div className="flex items-center gap-1.5">
-                <p className="text-xs font-bold text-white">Conexão Criptografada</p>
-                <Lock size={12} className="text-emerald-400" />
-              </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Modo estrito de leitura segura
-              </p>
-            </div>
-          </div>
+        <header className="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white">
+            Consultar ordem AKI
+          </h1>
         </header>
 
-        {/* INDICADORES */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <InfoCard
-            label="Fornecedor Ativo"
-            value="5Linhas / AKI Gateway"
-            icon={Server}
-          />
-
-          <InfoCard
-            label="Protocolo de Consulta"
-            value="Estado Síncrono v1"
-            icon={Search}
-          />
-
-          <InfoCard
-            label="Segurança Financeira"
-            value="Zero Impacto no Saldo"
-            icon={ShieldCheck}
-          />
-        </div>
-
         {/* FORMULÁRIO */}
-        <section className="bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-3xl overflow-hidden shadow-2xl">
-          <div className="px-6 md:px-8 py-6 border-b border-slate-800/80 flex items-center gap-3.5 bg-slate-950/30">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 shadow-inner">
-              <Search size={20} />
-            </div>
-
+        <section className="bg-[#11161C] border border-white/10 rounded-2xl overflow-hidden">
+          <div className="px-5 md:px-6 py-4 border-b border-white/10 flex items-center gap-3">
             <div>
-              <h2 className="font-bold text-base text-white tracking-tight">
-                Parâmetros de Consulta
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Insira os identificadores oficiais fornecidos pela transação.
-              </p>
+              <h2 className="font-semibold text-base text-white">Identificadores</h2>
             </div>
           </div>
 
-          <form onSubmit={handleQuery} className="p-6 md:p-8 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleQuery} className="p-5 md:p-6 space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               
               <div className="space-y-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
@@ -466,16 +393,13 @@ export default function AkiOrderQueryPage() {
                     type="text"
                     value={orderId}
                     onChange={(event) => setOrderId(event.target.value)}
-                    placeholder="Ex.: 10002"
+                    placeholder="Introduza o Order_ID"
                     autoComplete="off"
                     disabled={loading}
-                    className="w-full bg-[#07090E] border border-slate-800 rounded-2xl py-4 pl-12 pr-4 text-sm text-slate-100 placeholder:text-slate-600 outline-none focus:border-cyan-500/60 focus:ring-4 focus:ring-cyan-500/10 transition-all disabled:opacity-50"
+                    className="w-full bg-[#0B0E11] border border-white/10 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-gray-600 outline-none focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/10 transition-all disabled:opacity-50"
                   />
                 </div>
 
-                <p className="text-[11px] text-slate-500">
-                  Identificador primário da ordem no ecossistema AKI.
-                </p>
               </div>
 
               <div className="space-y-2">
@@ -496,16 +420,13 @@ export default function AkiOrderQueryPage() {
                     type="text"
                     value={transactionId}
                     onChange={(event) => setTransactionId(event.target.value)}
-                    placeholder="Ex.: 99753994"
+                    placeholder="Transaction_ID (opcional)"
                     autoComplete="off"
                     disabled={loading}
-                    className="w-full bg-[#07090E] border border-slate-800 rounded-2xl py-4 pl-12 pr-4 text-sm text-slate-100 placeholder:text-slate-600 outline-none focus:border-cyan-500/60 focus:ring-4 focus:ring-cyan-500/10 transition-all disabled:opacity-50"
+                    className="w-full bg-[#0B0E11] border border-white/10 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white placeholder:text-gray-600 outline-none focus:border-cyan-500/60 focus:ring-2 focus:ring-cyan-500/10 transition-all disabled:opacity-50"
                   />
                 </div>
 
-                <p className="text-[11px] text-slate-500">
-                  Referência secundária devolvida pelo gateway.
-                </p>
               </div>
             </div>
 
@@ -527,12 +448,12 @@ export default function AkiOrderQueryPage() {
               <button
                 type="submit"
                 disabled={loading || !orderId.trim()}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 active:scale-[0.98] text-white text-xs font-black uppercase tracking-wider transition-all shadow-lg shadow-cyan-600/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
               >
                 {loading ? (
                   <>
                     <Loader2 size={18} className="animate-spin" />
-                    Consultando Gateway...
+                    A consultar...
                   </>
                 ) : (
                   <>
@@ -546,10 +467,10 @@ export default function AkiOrderQueryPage() {
                 type="button"
                 onClick={handleClear}
                 disabled={loading}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 text-slate-300 text-xs font-bold transition-all disabled:opacity-40"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1B222B] hover:bg-[#252E39] border border-white/10 text-gray-300 text-sm font-medium transition-colors disabled:opacity-40"
               >
                 <RefreshCw size={16} />
-                Limpar Campos
+                Limpar
               </button>
             </div>
           </form>
@@ -564,11 +485,8 @@ export default function AkiOrderQueryPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-black tracking-tight text-white">
-                  Resultado Consolidado
+                  Resultado
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Dados processados a partir do payload oficial da API 5Linhas.
-                </p>
               </div>
 
               <div className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 bg-slate-900/80 border border-slate-800 px-4 py-2.5 rounded-xl shadow-inner">
@@ -578,7 +496,7 @@ export default function AkiOrderQueryPage() {
             </div>
 
             {/* ESTADO PRINCIPAL */}
-            <div className="bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-6 md:p-8 shadow-2xl">
+            <div className="bg-[#11161C] border border-white/10 rounded-2xl p-6 md:p-8 ">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="flex items-center gap-5">
                   <div className={`w-16 h-16 rounded-2xl flex items-center justify-center border ${statusStyle.className}`}>
@@ -587,7 +505,7 @@ export default function AkiOrderQueryPage() {
 
                   <div className="space-y-1">
                     <p className="text-[11px] uppercase tracking-wider font-bold text-slate-400">
-                      Estado Atual do Fornecedor
+                      Estado
                     </p>
                     <h3 className="text-2xl md:text-3xl font-black text-white tracking-tight break-all">
                       {status}
@@ -599,9 +517,9 @@ export default function AkiOrderQueryPage() {
                 </div>
 
                 {code !== null && (
-                  <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl px-6 py-4 text-left md:text-right shadow-inner">
+                  <div className="bg-[#0B0E11] border border-white/10 rounded-2xl px-6 py-4 text-left md:text-right shadow-inner">
                     <p className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
-                      Código de Resposta
+                      Código
                     </p>
                     <p className="text-2xl font-mono font-black text-cyan-400 mt-1">
                       {String(code)}
@@ -611,9 +529,9 @@ export default function AkiOrderQueryPage() {
               </div>
 
               {description && (
-                <div className="mt-6 p-5 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+                <div className="mt-6 p-5 rounded-2xl bg-[#0B0E11] border border-white/10">
                   <p className="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">
-                    Descrição do Fornecedor
+                    Descrição
                   </p>
                   <p className="text-sm text-slate-200 leading-relaxed break-words font-medium">
                     {String(description)}
@@ -625,13 +543,13 @@ export default function AkiOrderQueryPage() {
             {/* DETALHES GRID */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               <InfoCard
-                label="Order_ID Retornado"
+                label="Order_ID"
                 value={returnedOrderId ?? searchedOrder}
                 icon={Hash}
               />
 
               <InfoCard
-                label="Transaction_ID Retornado"
+                label="Transaction_ID"
                 value={returnedTransactionId ?? (searchedTransaction || "Não informado")}
                 icon={ArrowUpRight}
               />
@@ -645,7 +563,7 @@ export default function AkiOrderQueryPage() {
               <InfoCard
                 label="Saldo Final"
                 value={balance !== null ? String(balance) : "Não informado"}
-                icon={ShieldCheck}
+                icon={Info}
               />
 
               <InfoCard
@@ -662,7 +580,7 @@ export default function AkiOrderQueryPage() {
             </div>
 
             {/* JSON TÉCNICO */}
-            <div className="bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-3xl overflow-hidden shadow-2xl">
+            <div className="bg-[#11161C] border border-white/10 rounded-2xl overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 md:px-8 py-5 border-b border-slate-800/80 bg-slate-950/30">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
@@ -670,11 +588,8 @@ export default function AkiOrderQueryPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-white">
-                      Payload Técnico Completo
+                      Resposta JSON
                     </h3>
-                    <p className="text-[11px] text-slate-400">
-                      Estrutura de dados bruta retornada pelo servidor backend.
-                    </p>
                   </div>
                 </div>
 
@@ -684,11 +599,11 @@ export default function AkiOrderQueryPage() {
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-slate-200 text-xs font-bold transition-all shadow-sm"
                 >
                   {copied ? <Check size={16} className="text-emerald-400" /> : <Copy size={16} />}
-                  {copied ? "Copiado com Sucesso" : "Copiar JSON"}
+                  {copied ? "Copiado" : "Copiar JSON"}
                 </button>
               </div>
 
-              <div className="p-6 md:p-8 bg-[#040609]">
+              <div className="p-6 md:p-8 bg-[#0B0E11]">
                 <pre className="text-xs leading-relaxed text-cyan-200/90 overflow-x-auto max-h-[500px] overflow-y-auto font-mono whitespace-pre-wrap break-all custom-scrollbar">
                   {rawJson}
                 </pre>
@@ -699,43 +614,25 @@ export default function AkiOrderQueryPage() {
 
         {/* ESTADO INICIAL */}
         {!result && !loading && !error && (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-dashed border-slate-800 rounded-3xl p-12 md:p-16 text-center space-y-4">
+          <div className="bg-slate-900/40  border border-dashed border-slate-800 rounded-2xl p-12 md:p-16 text-center space-y-4">
             <div className="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 shadow-lg shadow-cyan-500/5">
               <Search size={28} />
             </div>
 
             <div className="space-y-1 max-w-md mx-auto">
               <h3 className="font-bold text-white text-base">
-                Nenhuma Consulta Ativa
+                Sem resultado
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Insira o <code className="text-cyan-400 font-mono">Order_ID</code> correspondente para auditar o estado atualizado diretamente na base da 5Linhas.
+                Introduza o Order_ID para consultar o estado da ordem.
               </p>
             </div>
           </div>
         )}
 
-        {/* AVISO OPERACIONAL */}
-        <div className="flex items-start gap-4 p-5 rounded-2xl bg-amber-500/5 border border-amber-500/15 backdrop-blur-xl">
-          <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0 mt-0.5">
-            <Info size={18} />
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
-              Aviso Operacional de Conformidade
-            </p>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Esta interface executa estritamente operações de leitura junto ao fornecedor. 
-              Nenhum crédito, débito ou alteração de estado é efetuado no sistema local. 
-              Mensagens do tipo &quot;Transaction not found&quot; não confirmam falha na operação original.
-            </p>
-          </div>
-        </div>
-
-        <footer className="text-center text-xs text-slate-600 pb-6 pt-2 font-mono">
-          EMATEA · Secured Gateway Integration · AKI Financial Services v2.4
-        </footer>
+        <p className="text-xs text-gray-500 border-t border-white/10 pt-4">
+          Uma resposta “Transaction not found” não confirma, por si só, falha na operação original.
+        </p>
 
       </div>
     </div>

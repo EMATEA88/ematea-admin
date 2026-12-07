@@ -362,16 +362,8 @@ export default function AkiLogsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 p-4 text-gray-100 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">
-            AKI — Auditoria e Histórico
-          </h1>
-          <p className="mt-2 text-sm text-gray-400">
-            Consulta de transações financeiras e solicitações de serviço.
-          </p>
-        </div>
+    <div className="mx-auto max-w-7xl space-y-6 p-4 text-gray-100 sm:p-6">
+      <div className="flex flex-wrap items-center justify-end gap-4">
 
         <button
           type="button"
@@ -381,18 +373,13 @@ export default function AkiLogsPage() {
           }}
           className="rounded-lg border border-white/10 px-4 py-2 text-sm hover:bg-white/5"
         >
-          Atualizar históricos
+          Atualizar
         </button>
       </div>
 
       <section className="overflow-hidden rounded-xl border border-white/10 bg-gray-950/50">
-        <div className="border-b border-white/10 p-4">
-          <h2 className="text-lg font-semibold">
-            Histórico de Transações Financeiras
-          </h2>
-          <p className="mt-1 text-sm text-gray-400">
-            Registos financeiros da EMATEA e respetivos identificadores de integração.
-          </p>
+        <div className="border-b border-white/10 px-4 py-3">
+          <h2 className="text-base font-semibold">Transações</h2>
         </div>
 
         <FilterBar
@@ -470,13 +457,8 @@ export default function AkiLogsPage() {
       </section>
 
       <section className="overflow-hidden rounded-xl border border-white/10 bg-gray-950/50">
-        <div className="border-b border-white/10 p-4">
-          <h2 className="text-lg font-semibold">
-            Histórico Operacional — Solicitações de Serviço
-          </h2>
-          <p className="mt-1 text-sm text-gray-400">
-            Pedidos de serviço, utilizadores, planos e estados de processamento.
-          </p>
+        <div className="border-b border-white/10 px-4 py-3">
+          <h2 className="text-base font-semibold">Solicitações</h2>
         </div>
 
         <FilterBar
