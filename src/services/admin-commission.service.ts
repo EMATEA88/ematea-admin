@@ -257,13 +257,19 @@ export const AdminCommissionService = {
      GRÁFICOS
   ===================================================== */
 
-  async getCharts() {
-    const { data } = await api.get(
-      "/admin/commissions/charts"
-    );
+  async getCharts(startDate?: string, endDate?: string) {
+  const { data } = await api.get(
+    "/admin/commissions/charts",
+    {
+      params: {
+        ...(startDate ? { startDate } : {}),
+        ...(endDate ? { endDate } : {})
+      }
+    }
+  );
 
-    return data.data;
-  },
+  return data.data;
+},
 
   /* =====================================================
      VISIBILIDADE DOS SUB-AGENTES

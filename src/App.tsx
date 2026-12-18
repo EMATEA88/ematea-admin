@@ -38,6 +38,7 @@ import AkiOrderQueryPage from "./pages/admin/AkiOrderQueryPage";
 import CommissionsPage from "./pages/admin/commissions/CommissionsPage"
 import OperationsPage from "./pages/admin/OperationsPage"
 import FinancesPage from "./pages/admin/FinancesPage"
+import DetailedSalesReport from "./pages/admin/DetailedSalesReport";
 import FiveLinesPage from "./pages/admin/FiveLinesPage"
 import SettingsPage from "./pages/admin/SettingsPage" 
 import AkiProductsPage from "./pages/admin/AkiProductsPage";
@@ -121,6 +122,7 @@ export default function App() {
           <Route path="/admin/reports/sales-commissions" element={<SalesAndCommissionsReport />} />
           <Route path="operations" element={<OperationsPage />} />
           <Route path="finances" element={<FinancesPage />} />
+          <Route path="reports/detailed-sales" element={<DetailedSalesReport />} />
           <Route path="5linhas" element={<FiveLinesPage />} />
           <Route path="settings" element={<SettingsPage />} />
 

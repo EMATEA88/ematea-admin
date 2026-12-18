@@ -6,6 +6,7 @@ import {
   Repeat,
   Bell,
   FileText,
+  FileBarChart,
   Server,
   Wallet,
   CalendarDays,
@@ -178,6 +179,15 @@ export default function Sidebar() {
                   icon={<Users size={18} />}
                 >
                   Utilizadores
+                </SidebarLink>
+              )}
+
+              {showFinances && (
+                <SidebarLink
+                  to="/admin/reports/detailed-sales"
+                  icon={<FileBarChart size={18} />}
+                >
+                  Estatísticas
                 </SidebarLink>
               )}
 
