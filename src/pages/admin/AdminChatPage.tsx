@@ -9,6 +9,11 @@ import {
   ArrowLeft,
   Loader2,
   MessagesSquare,
+  Paperclip,
+  Mic,
+  Square,
+  Trash2,
+  X,
 } from "lucide-react";
 import {
   adminChatService,
@@ -83,6 +88,18 @@ export default function AdminChatPage() {
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const typingActiveRef = useRef(false);
   const creatingConversationRef = useRef(false);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioStreamRef = useRef<MediaStream | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [recordedAudio, setRecordedAudio] = useState<Blob | null>(null);
+  const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
+  const [deletingMessageId, setDeletingMessageId] = useState<number | null>(null);
+  const [messageMenuId, setMessageMenuId] = useState<number | null>(null);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTriggeredRef = useRef(false);
 
   const [conversations, setConversations] = useState<
     AdminChatConversation[]
@@ -121,6 +138,7 @@ export default function AdminChatPage() {
   useEffect(() => {
     return () => {
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
     };
   }, []);
 
@@ -253,6 +271,16 @@ export default function AdminChatPage() {
       }
     );
 
+    const unsubscribeDeleted = adminChatService.onMessageDeleted((event) => {
+      if (event.conversationId !== selectedIdRef.current) return;
+      setMessages((current) => current.map((message) =>
+        message.id === event.messageId
+          ? { ...message, content: "", deletedAt: event.deletedAt || new Date().toISOString(), attachmentUrl: null, attachmentPublicId: null }
+          : message
+      ));
+      void loadConversations();
+    });
+
     const unsubscribePresence = adminChatService.onPresence(
       (event: AdminChatPresenceSnapshot) => {
         if (event.conversationId !== selectedIdRef.current) return;
@@ -288,6 +316,7 @@ export default function AdminChatPage() {
       socket.off("connect_error", handleConnectError);
 
       unsubscribeMessage();
+      unsubscribeDeleted();
       unsubscribePresence();
       unsubscribePresenceUpdate();
       unsubscribeTyping();
@@ -301,6 +330,7 @@ export default function AdminChatPage() {
   useEffect(() => {
     selectedIdRef.current = selectedId;
 
+    setMessageMenuId(null);
     setPresence({});
     setTypingAdmins({});
     typingActiveRef.current = false;
@@ -472,6 +502,171 @@ export default function AdminChatPage() {
       }
     );
   }
+
+  async function uploadAttachment(file: File) {
+    if (!selectedId || uploading) return;
+    const isImage = file.type.startsWith("image/");
+    const isAudio = file.type.startsWith("audio/") || file.type === "video/webm";
+    if (!isImage && !isAudio) {
+      toast.error("Formato não suportado. Envie JPEG, PNG, WebP ou áudio.");
+      return;
+    }
+    const maxSize = isImage ? 8 * 1024 * 1024 : 15 * 1024 * 1024;
+    if (file.size > maxSize) {
+      toast.error(isImage ? "A fotografia excede 8 MB." : "O áudio excede 15 MB.");
+      return;
+    }
+    try {
+      setUploading(true);
+      const message = await adminChatService.sendAttachment(selectedId, file);
+      setMessages((current) => current.some((item) => item.id === message.id) ? current : [...current, message]);
+      await loadConversations();
+      toast.success(isImage ? "Fotografia enviada." : "Áudio enviado.");
+    } catch (error) {
+      toast.error(getError(error));
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function startAudioRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      toast.error("Este navegador não suporta gravação de áudio.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioStreamRef.current = stream;
+      const preferred = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
+      const mimeType = preferred.find((type) => MediaRecorder.isTypeSupported(type));
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (event) => { if (event.data.size) audioChunksRef.current.push(event.data); };
+      recorder.onstop = () => {
+        const type = recorder.mimeType || audioChunksRef.current[0]?.type || "audio/webm";
+        const blob = new Blob(audioChunksRef.current, { type });
+        if (blob.size > 15 * 1024 * 1024) {
+          toast.error("O áudio excede 15 MB.");
+        } else if (blob.size) {
+          setRecordedAudio(blob);
+          setRecordedAudioUrl(URL.createObjectURL(blob));
+        }
+        stream.getTracks().forEach((track) => track.stop());
+        audioStreamRef.current = null;
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start(250);
+      setRecording(true);
+    } catch (error) {
+      toast.error(getError(error));
+      audioStreamRef.current?.getTracks().forEach((track) => track.stop());
+      audioStreamRef.current = null;
+    }
+  }
+
+  function stopAudioRecording() {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    }
+    setRecording(false);
+  }
+
+  async function sendRecordedAudio() {
+    if (!recordedAudio) return;
+    const extension = recordedAudio.type.includes("ogg") ? "ogg" : recordedAudio.type.includes("mp4") ? "m4a" : "webm";
+    const file = new File([recordedAudio], `audio-${Date.now()}.${extension}`, { type: recordedAudio.type });
+    await uploadAttachment(file);
+    setRecordedAudio(null);
+    if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+    setRecordedAudioUrl(null);
+  }
+
+  function confirmDelete(scope: "ME" | "EVERYONE"): Promise<boolean> {
+    return new Promise((resolve) => {
+      toast.custom(
+        (t) => (
+          <div className="w-[min(420px,calc(100vw-32px))] rounded-xl border border-[#303B46] bg-[#111820] p-4 shadow-2xl">
+            <p className="text-sm font-semibold text-white">
+              {scope === "ME" ? "Eliminar mensagem" : "Eliminar mensagem para todos"}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-gray-400">
+              {scope === "ME"
+                ? "Esta mensagem será removida apenas da sua conversa."
+                : "A mensagem será removida para todos os participantes. Esta ação não pode ser revertida."}
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  toast.dismiss(t.id);
+                  resolve(false);
+                }}
+                className="rounded-lg border border-[#35414D] px-3 py-2 text-xs font-medium text-gray-300 hover:bg-[#202832]"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  toast.dismiss(t.id);
+                  resolve(true);
+                }}
+                className="rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-500"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        ),
+        { duration: Infinity, position: "top-center" }
+      );
+    });
+  }
+
+  function startMessageLongPress(messageId: number) {
+    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+    longPressTriggeredRef.current = false;
+    longPressTimerRef.current = setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      setMessageMenuId(messageId);
+    }, 2000);
+  }
+
+  function cancelMessageLongPress() {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  }
+
+  async function deleteMessage(message: AdminChatMessage, scope: "ME" | "EVERYONE") {
+    if (deletingMessageId !== null) return;
+    const confirmed = await confirmDelete(scope);
+    if (!confirmed) return;
+
+    try {
+      setDeletingMessageId(message.id);
+      if (scope === "ME") {
+        await adminChatService.deleteForMe(message.id);
+        setMessages((current) => current.filter((item) => item.id !== message.id));
+      } else {
+        await adminChatService.deleteForEveryone(message.id);
+        setMessages((current) => current.map((item) => item.id === message.id ? { ...item, content: "", deletedAt: new Date().toISOString(), attachmentUrl: null, attachmentPublicId: null } : item));
+      }
+      setMessageMenuId(null);
+      await loadConversations();
+      toast.success("Mensagem eliminada.");
+    } catch (error) {
+      toast.error(getError(error));
+    } finally {
+      setDeletingMessageId(null);
+    }
+  }
+
+  useEffect(() => () => {
+    audioStreamRef.current?.getTracks().forEach((track) => track.stop());
+    if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+  }, [recordedAudioUrl]);
 
   function conversationName(conversation: AdminChatConversation) {
     if (conversation.title) return conversation.title;
@@ -733,7 +928,19 @@ export default function AdminChatPage() {
                         }`}
                       >
                         <div
-                          className={`max-w-[85%] md:max-w-[70%] rounded-2xl px-4 py-3 ${
+                          onPointerDown={(event) => {
+                            const target = event.target;
+                            if (
+                              target instanceof Element &&
+                              target.closest("button, a, audio, input")
+                            ) return;
+                            if (!message.deletedAt) startMessageLongPress(message.id);
+                          }}
+                          onPointerUp={cancelMessageLongPress}
+                          onPointerLeave={cancelMessageLongPress}
+                          onPointerCancel={cancelMessageLongPress}
+                          onContextMenu={(event) => event.preventDefault()}
+                          className={`max-w-[85%] md:max-w-[70%] rounded-2xl px-4 py-3 select-none touch-pan-y ${
                             mine
                               ? "bg-emerald-700 text-white rounded-br-sm"
                               : "bg-[#202832] text-gray-100 rounded-bl-sm"
@@ -745,13 +952,54 @@ export default function AdminChatPage() {
                             </p>
                           )}
 
-                          <p className="text-sm whitespace-pre-wrap break-words">
-                            {message.content}
-                          </p>
+                          {message.deletedAt ? (
+                            <p className="text-sm italic text-white/60">Mensagem eliminada.</p>
+                          ) : message.type === "IMAGE" && message.attachmentUrl ? (
+                            <a href={message.attachmentUrl} target="_blank" rel="noreferrer">
+                              <img src={message.attachmentUrl} alt={message.attachmentName || "Fotografia"} className="max-h-72 max-w-full rounded-lg object-contain" loading="lazy" />
+                            </a>
+                          ) : message.type === "AUDIO" && message.attachmentUrl ? (
+                            <audio controls preload="metadata" className="max-w-full" src={message.attachmentUrl}>O navegador não suporta áudio.</audio>
+                          ) : (
+                            <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
+                          )}
 
-                          <p className="text-[10px] text-white/50 text-right mt-2">
-                            {formatTime(message.createdAt)}
-                          </p>
+                          <div className="flex items-center justify-between gap-3 mt-2">
+                            <p className="text-[10px] text-white/50">{formatTime(message.createdAt)}</p>
+                            {!message.deletedAt && messageMenuId === message.id && (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  title="Eliminar para mim"
+                                  disabled={deletingMessageId === message.id}
+                                  onClick={() => void deleteMessage(message, "ME")}
+                                  className="flex items-center gap-1 rounded-lg bg-black/20 px-2 py-1 text-[10px] text-white/80 hover:bg-black/40 hover:text-red-300 disabled:opacity-40"
+                                >
+                                  <Trash2 size={13} />
+                                  Para mim
+                                </button>
+                                {mine && (
+                                  <button
+                                    type="button"
+                                    title="Eliminar para todos"
+                                    disabled={deletingMessageId === message.id}
+                                    onClick={() => void deleteMessage(message, "EVERYONE")}
+                                    className="rounded-lg bg-black/20 px-2 py-1 text-[10px] text-white/80 hover:bg-black/40 hover:text-red-300 disabled:opacity-40"
+                                  >
+                                    Para todos
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  title="Fechar opções"
+                                  onClick={() => setMessageMenuId(null)}
+                                  className="rounded-lg p-1 text-white/60 hover:bg-black/20 hover:text-white"
+                                >
+                                  <X size={13} />
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );
@@ -761,10 +1009,18 @@ export default function AdminChatPage() {
                 <div ref={bottomRef} />
               </div>
 
-              <form
-                onSubmit={sendMessage}
-                className="p-3 md:p-4 border-t border-[#252D36] flex gap-2"
-              >
+              <div className="p-3 md:p-4 border-t border-[#252D36] space-y-2">
+                {recordedAudioUrl && <div className="flex items-center gap-2 rounded-xl bg-[#080C10] p-2">
+                  <audio controls src={recordedAudioUrl} className="flex-1 min-w-0" />
+                  <button type="button" onClick={() => { setRecordedAudio(null); URL.revokeObjectURL(recordedAudioUrl); setRecordedAudioUrl(null); }} className="p-2 text-gray-400 hover:text-red-400"><X size={17} /></button>
+                  <button type="button" onClick={() => void sendRecordedAudio()} disabled={uploading} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">Enviar áudio</button>
+                </div>}
+                <form onSubmit={sendMessage} className="flex gap-2 items-center">
+                <input ref={imageInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadAttachment(file); event.currentTarget.value = ""; }} />
+                <button type="button" title="Enviar fotografia" disabled={uploading || sending} onClick={() => imageInputRef.current?.click()} className="w-10 h-10 shrink-0 rounded-xl border border-[#29323C] text-gray-300 hover:text-white disabled:opacity-40"><Paperclip size={18} /></button>
+                <button type="button" title={recording ? "Parar gravação" : "Gravar áudio"} disabled={uploading || sending || !!recordedAudio} onClick={() => recording ? stopAudioRecording() : void startAudioRecording()} className={`w-10 h-10 shrink-0 rounded-xl border border-[#29323C] flex items-center justify-center ${recording ? "text-red-400 border-red-500" : "text-gray-300 hover:text-white"}`}>
+                  {recording ? <Square size={16} /> : <Mic size={18} />}
+                </button>
                 <input
                   value={content}
                   onChange={(event) => handleContentChange(event.target.value)}
@@ -791,7 +1047,9 @@ export default function AdminChatPage() {
                     <Send size={19} />
                   )}
                 </button>
-              </form>
+                </form>
+                {(uploading || recording) && <p className="text-xs text-gray-400">{uploading ? "A enviar anexo..." : "A gravar áudio..."}</p>}
+              </div>
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-gray-500">
