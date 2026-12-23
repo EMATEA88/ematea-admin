@@ -48,6 +48,9 @@ import AdministratorsPage from "./pages/admin/Administrators";
 
 import AdminAccountDeletion from "./pages/admin/AdminAccountDeletion"
 
+import AdminChatPage from "./pages/admin/AdminChatPage";
+import PermissionRoute from "./components/admin/PermissionRoute";
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -138,6 +141,15 @@ export default function App() {
             path="administrators"
             element={<AdministratorsPage />}
           />
+
+          <Route
+            path="chat"
+            element={
+          <PermissionRoute module="admin-chat">
+         <AdminChatPage />
+       </PermissionRoute>
+      }
+    />
 
           <Route path="commissions/calendar" element={<Calendar />} />
 

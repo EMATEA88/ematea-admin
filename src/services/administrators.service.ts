@@ -1,4 +1,3 @@
-
 import { api } from "./api";
 
 export interface Admin {
@@ -78,39 +77,38 @@ export const adminAdministratorsService = {
     return extractList(response.data);
   },
 
-  async getAdminPermissions(
-  adminId: number
-): Promise<AdminPermission[]> {
-  const response = await api.get<
-    | AdminPermission[]
-    | ListResponse<AdminPermission>
-    | { permissions: AdminPermission[] }
-  >(`/admin/permissions/${adminId}`);
+  async syncPermissionCatalog(): Promise<void> {
+    await api.post("/admin/permissions/catalog/sync");
+  },
 
-  const data = response.data;
+  async getAdminPermissions(adminId: number): Promise<AdminPermission[]> {
+    const response = await api.get<
+      | AdminPermission[]
+      | ListResponse<AdminPermission>
+      | { permissions: AdminPermission[] }
+    >(`/admin/permissions/${adminId}`);
 
-  if (Array.isArray(data)) {
-    return data;
-  }
+    const data = response.data;
 
-  if ("permissions" in data && Array.isArray(data.permissions)) {
-    return data.permissions;
-  }
+    if (Array.isArray(data)) {
+      return data;
+    }
 
-  if ("items" in data && Array.isArray(data.items)) {
-    return data.items;
-  }
+    if ("permissions" in data && Array.isArray(data.permissions)) {
+      return data.permissions;
+    }
 
-  return [];
-},
+    if ("items" in data && Array.isArray(data.items)) {
+      return data.items;
+    }
 
-async assignPermissions(
-  adminId: number,
-  input: { permissionIds: number[] }
-): Promise<void> {
-  await api.put(
-    `/admin/permissions/${adminId}`,
-    input
-  );
-},
+    return [];
+  },
+
+  async assignPermissions(
+    adminId: number,
+    input: AssignPermissionsInput
+  ): Promise<void> {
+    await api.put(`/admin/permissions/${adminId}`, input);
+  },
 };

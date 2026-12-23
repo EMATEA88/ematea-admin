@@ -10,6 +10,7 @@ import {
   X,
   KeyRound,
   Building2,
+  Database,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -46,6 +47,7 @@ export default function AdministratorsPage() {
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadingPermissions, setLoadingPermissions] = useState(false);
+  const [syncingCatalog, setSyncingCatalog] = useState(false);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -143,6 +145,27 @@ export default function AdministratorsPage() {
       );
     });
   }, [admins, search]);
+
+  async function syncPermissionCatalog() {
+    if (!isSuperAdmin || syncingCatalog) return;
+
+    try {
+      setSyncingCatalog(true);
+
+      await adminAdministratorsService.syncPermissionCatalog();
+
+      toast.success("Catálogo de permissões sincronizado com sucesso.");
+      await loadData();
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.error ||
+          error?.message ||
+          "Não foi possível sincronizar o catálogo de permissões."
+      );
+    } finally {
+      setSyncingCatalog(false);
+    }
+  }
 
   async function createAdmin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -288,30 +311,45 @@ export default function AdministratorsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setShowCreateForm((current) => !current)}
-            className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-          >
-            {showCreateForm ? <X size={17} /> : <UserPlus size={17} />}
-            {showCreateForm ? "Fechar formulário" : "Criar administrador"}
-          </button>
+        
+<div className="flex flex-wrap gap-2">
+  <button
+    type="button"
+    onClick={() => void syncPermissionCatalog()}
+    disabled={syncingCatalog || loading}
+    className="flex items-center justify-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-400 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+    title="Registar no sistema as permissões definidas no catálogo do backend"
+  >
+    <Database
+      size={16}
+      className={syncingCatalog ? "animate-pulse" : ""}
+    />
+    {syncingCatalog ? "A sincronizar..." : "Sincronizar catálogo"}
+  </button>
 
-          <button
-            type="button"
-            onClick={() => void loadData()}
-            disabled={loading}
-            className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#161A1F] px-4 py-2.5 text-sm font-medium transition hover:bg-[#20262D] disabled:opacity-50"
-          >
-            <RefreshCw
-              size={16}
-              className={loading ? "animate-spin" : ""}
-            />
-            Atualizar
-          </button>
-        </div>
-      </div>
+  <button
+    type="button"
+    onClick={() => setShowCreateForm((current) => !current)}
+    className="flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+  >
+    {showCreateForm ? <X size={17} /> : <UserPlus size={17} />}
+    {showCreateForm ? "Fechar formulário" : "Criar administrador"}
+  </button>
+
+  <button
+    type="button"
+    onClick={() => void loadData()}
+    disabled={loading}
+    className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-[#161A1F] px-4 py-2.5 text-sm font-medium transition hover:bg-[#20262D] disabled:opacity-50"
+  >
+    <RefreshCw
+      size={16}
+      className={loading ? "animate-spin" : ""}
+    />
+    Atualizar
+  </button>
+</div>
+</div>
 
       {/* INDICADORES */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

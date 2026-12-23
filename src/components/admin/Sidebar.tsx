@@ -66,6 +66,8 @@ export default function Sidebar() {
   const showLogs = permissionsReady && canView("logs");
   const showNotifications =
     permissionsReady && canView("notifications");
+  const showAdminChat =
+  permissionsReady && canView("admin-chat");
 
   // Estes módulos precisam de confirmação do catálogo/backend.
   const show5Linhas = permissionsReady && canView("sales-settings");
@@ -339,6 +341,15 @@ export default function Sidebar() {
                 >
                   Operações Administrativas
                 </SidebarLink>
+              )}
+
+              {/* Acesso discreto ao chat; a rota continua protegida por permissão. */}
+              {showAdminChat && (
+                <NavLink
+                  to="/admin/chat"
+                  aria-label="Abrir chat administrativo"
+                  className="block h-2 w-full opacity-0 focus-visible:opacity-100 focus-visible:h-8 focus-visible:rounded-md focus-visible:outline focus-visible:outline-1 focus-visible:outline-emerald-500"
+                />
               )}
             </>
           )}
